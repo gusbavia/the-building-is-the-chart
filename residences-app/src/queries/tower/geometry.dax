@@ -1,0 +1,10 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER ( 'geo_shape', 'geo_shape'[view] = "tower" ),
+    "UnitId", 'geo_shape'[unit_id],
+    "X1", 'geo_shape'[x1], "Y1", 'geo_shape'[y1],
+    "X2", 'geo_shape'[x2], "Y2", 'geo_shape'[y2],
+    "X3", 'geo_shape'[x3], "Y3", 'geo_shape'[y3],
+    "X4", 'geo_shape'[x4], "Y4", 'geo_shape'[y4]
+)
+ORDER BY [UnitId]

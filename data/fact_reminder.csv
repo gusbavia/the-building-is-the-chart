@@ -1,0 +1,42 @@
+unit_id,reminder_seq,reminder_date,reminder_type,channel
+102,1,2026-11-01,Courtesy notice,Email
+104,1,2026-11-01,Courtesy notice,SMS
+204,1,2026-11-01,Courtesy notice,SMS
+205,1,2026-11-01,Courtesy notice,Call
+302,1,2026-11-04,Friendly reminder,SMS
+403,1,2026-11-01,Courtesy notice,Email
+504,1,2026-11-01,Courtesy notice,WhatsApp
+603,1,2026-10-04,Friendly reminder,Email
+603,2,2026-10-15,Second notice,Email
+603,3,2026-10-31,Formal notice,Letter
+703,1,2026-10-11,Friendly reminder,WhatsApp
+703,2,2026-10-22,Second notice,WhatsApp
+801,1,2026-08-04,Friendly reminder,Email
+801,2,2026-08-15,Second notice,Email
+801,3,2026-08-31,Formal notice,Letter
+801,4,2026-09-30,Final notice,Letter
+801,5,2026-10-15,Payment plan call,Call
+904,1,2026-11-01,Courtesy notice,Email
+1002,1,2026-09-11,Friendly reminder,Email
+1002,2,2026-09-22,Second notice,Email
+1002,3,2026-10-08,Formal notice,Letter
+1004,1,2026-11-01,Courtesy notice,Letter
+1203,1,2026-08-11,Friendly reminder,Email
+1203,2,2026-08-22,Second notice,Email
+1203,3,2026-09-07,Formal notice,Letter
+1203,4,2026-10-07,Final notice,Letter
+1203,5,2026-10-22,Payment plan call,Call
+1405,1,2026-11-04,Friendly reminder,Email
+1504,1,2026-11-01,Courtesy notice,Email
+1602,1,2026-11-01,Courtesy notice,SMS
+1704,1,2026-11-01,Courtesy notice,Letter
+1804,1,2026-09-04,Friendly reminder,Email
+1804,2,2026-09-15,Second notice,Email
+1804,3,2026-10-01,Formal notice,Letter
+1804,4,2026-10-31,Final notice,Letter
+1904,1,2026-11-01,Courtesy notice,SMS
+2106,1,2026-10-04,Friendly reminder,SMS
+2106,2,2026-10-15,Second notice,SMS
+2106,3,2026-10-31,Formal notice,Letter
+2404,1,2026-11-01,Courtesy notice,SMS
+2504,1,2026-11-01,Courtesy notice,SMS

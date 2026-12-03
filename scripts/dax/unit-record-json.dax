@@ -1,0 +1,52 @@
+// One home as one JSON object: who lives there, the November status, the 12 billing months and the reminders.
+// It feeds the Meridian Residences tower visual (powerbi-visual/): put dim_unit[unit_id] and this measure in it,
+// one row per home. The visual runs the page's own logic on these rows, so the model stays the only source.
+VAR _id = SELECTEDVALUE ( dim_unit[unit_id] )
+VAR _iso = "yyyy-mm-dd"
+VAR _owner =
+    SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_unit[owner_name] ), "\", "\\" ), """", "\""" )
+VAR _resident =
+    SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_unit[resident_name] ), "\", "\\" ), """", "\""" )
+VAR _hist =
+    CONCATENATEX (
+        fact_fee,
+        "[""" & FORMAT ( fact_fee[billing_month], _iso )
+            & """,""" & fact_fee[outcome_key]
+            & """,""" & FORMAT ( fact_fee[due_date], _iso )
+            & """,""" & FORMAT ( fact_fee[paid_date], _iso )
+            & """," & FORMAT ( fact_fee[days_late], "0" ) & "]",
+        ",",
+        fact_fee[billing_month], ASC
+    )
+VAR _reminders =
+    CONCATENATEX (
+        fact_reminder,
+        "[""" & FORMAT ( fact_reminder[reminder_date], _iso )
+            & """,""" & fact_reminder[reminder_type]
+            & """,""" & fact_reminder[channel] & """]",
+        ",",
+        fact_reminder[reminder_seq], ASC
+    )
+RETURN
+    IF (
+        NOT ISBLANK ( _id ),
+        "{""id"":""" & FORMAT ( _id, "0" )
+            & """,""floor"":" & FORMAT ( SELECTEDVALUE ( dim_unit[floor] ), "0" )
+            & ",""pos"":""" & SELECTEDVALUE ( dim_unit[position] )
+            & """,""type"":""" & SELECTEDVALUE ( dim_unit[home_type] )
+            & """,""tier"":""" & SELECTEDVALUE ( dim_unit[tier] )
+            & """,""area"":" & FORMAT ( SELECTEDVALUE ( dim_unit[area_m2] ), "0" )
+            & ",""fee"":" & FORMAT ( SELECTEDVALUE ( dim_unit[monthly_fee_usd] ), "0" )
+            & ",""dueDay"":" & FORMAT ( COALESCE ( SELECTEDVALUE ( dim_unit[debit_day] ), 1 ), "0" )
+            & ",""occ"":""" & SELECTEDVALUE ( dim_unit[occupancy] )
+            & """,""owner"":""" & _owner
+            & """,""resident"":""" & _resident
+            & """,""contact"":""" & SELECTEDVALUE ( dim_unit[preferred_contact] )
+            & """,""status"":""" & SELECTEDVALUE ( fact_unit_status[status_key] )
+            & """,""daysOver"":" & FORMAT ( COALESCE ( SUM ( fact_unit_status[days_overdue] ), 0 ), "0" )
+            & ",""arrears"":" & FORMAT ( COALESCE ( SUM ( fact_unit_status[arrears_usd] ), 0 ), "0" )
+            & ",""lastPaid"":""" & FORMAT ( MAX ( fact_unit_status[last_paid_date] ), _iso )
+            & """,""asOf"":""" & FORMAT ( MAX ( fact_unit_status[as_of_date] ), _iso )
+            & """,""hist"":[" & _hist
+            & "],""reminders"":[" & _reminders & "]}"
+    )

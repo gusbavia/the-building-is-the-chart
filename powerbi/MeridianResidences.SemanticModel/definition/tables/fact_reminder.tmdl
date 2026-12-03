@@ -1,0 +1,105 @@
+/// Every payment reminder sent this year: courtesy notices before the debit run, then the escalation ladder for overdue homes.
+table fact_reminder
+	lineageTag: a4fc4ab1-1ef8-5ce8-85c2-a4ccec8ee02c
+
+	column unit_id
+		dataType: int64
+		isHidden
+		lineageTag: 8d70c195-7117-5b31-98b7-bf55de586ae0
+		summarizeBy: none
+		sourceColumn: unit_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reminder_seq
+		dataType: int64
+		lineageTag: 7da6231d-26bc-5fed-99b0-b189f0fcadff
+		summarizeBy: none
+		sourceColumn: reminder_seq
+
+		annotation SummarizationSetBy = Automatic
+
+	column reminder_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 735170dc-8819-5ae2-acb1-0a7e1326fd34
+		summarizeBy: none
+		sourceColumn: reminder_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reminder_type
+		dataType: string
+		lineageTag: 73ab40d3-a285-5997-a149-4b0124bee2e7
+		summarizeBy: none
+		sourceColumn: reminder_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 24bfbf89-3569-591d-9210-94cd8e28633c
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_reminder = m
+		mode: import
+		source =
+				let
+				    // Fictional rows, generated from seed 1630 by scripts/export-data.mjs (same data as /data/fact_reminder.csv)
+				    Source = #table(
+				        type table [unit_id = Int64.Type, reminder_seq = Int64.Type, reminder_date = Date.Type, reminder_type = Text.Type, channel = Text.Type],
+				        {
+				            {102, 1, #date(2026, 11, 1), "Courtesy notice", "Email"},
+				            {104, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"},
+				            {204, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"},
+				            {205, 1, #date(2026, 11, 1), "Courtesy notice", "Call"},
+				            {302, 1, #date(2026, 11, 4), "Friendly reminder", "SMS"},
+				            {403, 1, #date(2026, 11, 1), "Courtesy notice", "Email"},
+				            {504, 1, #date(2026, 11, 1), "Courtesy notice", "WhatsApp"},
+				            {603, 1, #date(2026, 10, 4), "Friendly reminder", "Email"},
+				            {603, 2, #date(2026, 10, 15), "Second notice", "Email"},
+				            {603, 3, #date(2026, 10, 31), "Formal notice", "Letter"},
+				            {703, 1, #date(2026, 10, 11), "Friendly reminder", "WhatsApp"},
+				            {703, 2, #date(2026, 10, 22), "Second notice", "WhatsApp"},
+				            {801, 1, #date(2026, 8, 4), "Friendly reminder", "Email"},
+				            {801, 2, #date(2026, 8, 15), "Second notice", "Email"},
+				            {801, 3, #date(2026, 8, 31), "Formal notice", "Letter"},
+				            {801, 4, #date(2026, 9, 30), "Final notice", "Letter"},
+				            {801, 5, #date(2026, 10, 15), "Payment plan call", "Call"},
+				            {904, 1, #date(2026, 11, 1), "Courtesy notice", "Email"},
+				            {1002, 1, #date(2026, 9, 11), "Friendly reminder", "Email"},
+				            {1002, 2, #date(2026, 9, 22), "Second notice", "Email"},
+				            {1002, 3, #date(2026, 10, 8), "Formal notice", "Letter"},
+				            {1004, 1, #date(2026, 11, 1), "Courtesy notice", "Letter"},
+				            {1203, 1, #date(2026, 8, 11), "Friendly reminder", "Email"},
+				            {1203, 2, #date(2026, 8, 22), "Second notice", "Email"},
+				            {1203, 3, #date(2026, 9, 7), "Formal notice", "Letter"},
+				            {1203, 4, #date(2026, 10, 7), "Final notice", "Letter"},
+				            {1203, 5, #date(2026, 10, 22), "Payment plan call", "Call"},
+				            {1405, 1, #date(2026, 11, 4), "Friendly reminder", "Email"},
+				            {1504, 1, #date(2026, 11, 1), "Courtesy notice", "Email"},
+				            {1602, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"},
+				            {1704, 1, #date(2026, 11, 1), "Courtesy notice", "Letter"},
+				            {1804, 1, #date(2026, 9, 4), "Friendly reminder", "Email"},
+				            {1804, 2, #date(2026, 9, 15), "Second notice", "Email"},
+				            {1804, 3, #date(2026, 10, 1), "Formal notice", "Letter"},
+				            {1804, 4, #date(2026, 10, 31), "Final notice", "Letter"},
+				            {1904, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"},
+				            {2106, 1, #date(2026, 10, 4), "Friendly reminder", "SMS"},
+				            {2106, 2, #date(2026, 10, 15), "Second notice", "SMS"},
+				            {2106, 3, #date(2026, 10, 31), "Formal notice", "Letter"},
+				            {2404, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"},
+				            {2504, 1, #date(2026, 11, 1), "Courtesy notice", "SMS"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

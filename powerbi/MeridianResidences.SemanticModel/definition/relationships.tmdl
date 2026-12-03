@@ -1,0 +1,32 @@
+relationship 33eb7f68-6534-576f-a66a-35a2d9ccd3d8
+	fromColumn: fact_unit_status.unit_id
+	toColumn: dim_unit.unit_id
+
+relationship 5ef7dae6-248a-5aa4-a6f4-a0c93d856aa3
+	fromColumn: fact_unit_status.status_key
+	toColumn: dim_status.status_key
+
+relationship 91ba3ba3-f7af-5a98-b527-5d502bb44fde
+	fromColumn: fact_fee.unit_id
+	toColumn: dim_unit.unit_id
+
+relationship 1893e790-3363-516e-a9be-b3b7173ad59c
+	fromColumn: fact_fee.billing_month
+	toColumn: dim_date.date
+
+relationship 678c40d8-4e19-5a97-ac14-fac3cff54dcf
+	isActive: false
+	fromColumn: fact_fee.paid_date
+	toColumn: dim_date.date
+
+relationship 511e62a3-2410-55c7-ba59-c4ed825ac92f
+	fromColumn: fact_reminder.unit_id
+	toColumn: dim_unit.unit_id
+
+relationship a9707a47-0d0c-531f-bced-730c330bfc01
+	fromColumn: fact_reminder.reminder_date
+	toColumn: dim_date.date
+
+relationship d4dfaf37-882a-5f50-869f-9954be5b2cd6
+	fromColumn: geo_shape.unit_id
+	toColumn: dim_unit.unit_id

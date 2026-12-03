@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- The repository cover, as code. Render: node docs/cover/render.mjs -> docs/img/cover.png (1280 x 640, @2x) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:'Hanken Grotesk';font-weight:300 600;src:url(fonts/HankenGrotesk-latin-var.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-weight:400;src:url(fonts/InstrumentSerif-latin-regular.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(fonts/InstrumentSerif-latin-italic.woff2) format('woff2')}
+:root{--bg:#0c1018;--ink:#ece6da;--ink2:#cfc9bd;--muted:#8f8e88;--gold:#c9a66b;--over:#e0614a;--due:#e0a548;--hair:rgba(236,230,218,.16)}
+*{box-sizing:border-box;margin:0}
+html,body{width:1280px;height:640px;overflow:hidden;background:var(--bg)}
+body{font-family:'Hanken Grotesk',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;position:relative}
+
+/* a quiet gradient: the three screens carry the colour */
+.shade{position:absolute;inset:0;background:
+  radial-gradient(70% 90% at 78% 52%,#1b2536 0%,rgba(27,37,54,0) 70%),
+  radial-gradient(40% 50% at 12% 100%,rgba(201,166,107,.10) 0%,rgba(201,166,107,0) 70%),
+  linear-gradient(135deg,#0e131d 0%,#0c1018 55%,#090c13 100%)}
+.rule{position:absolute;left:64px;right:64px;top:28px;height:1px;background:linear-gradient(90deg,rgba(201,166,107,.5),rgba(201,166,107,0) 60%)}
+.grain{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .6px);background-size:3px 3px;mix-blend-mode:overlay}
+
+/* words */
+.copy{position:absolute;left:64px;top:56px;width:560px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px}
+.kicker i{display:inline-block;width:26px;height:1px;background:var(--gold)}
+h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:78px;line-height:.95;letter-spacing:-.01em;margin-top:22px}
+.tag{font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;color:var(--ink2);margin-top:14px}
+.lede{font-size:14.5px;line-height:1.55;color:var(--ink2);margin-top:22px;max-width:470px;font-weight:400}
+.lede b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;max-width:600px}
+.chip{font-size:11px;font-weight:500;letter-spacing:.02em;padding:5px 9px 5px 8px;border:1px solid var(--hair);background:rgba(17,22,33,.72);display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.chip s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:var(--c,var(--gold))}
+
+.sign{position:absolute;left:64px;bottom:44px;display:flex;align-items:flex-end;gap:28px}
+.by{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.name{font-family:'Instrument Serif',serif;font-size:36px;line-height:1;margin-top:6px}
+.links{font-size:12.5px;color:var(--ink2);line-height:1.7;border-left:1px solid var(--hair);padding-left:22px}
+.links span{color:var(--gold)}
+.links .li{display:inline-flex;align-items:center;gap:7px}
+.links .li i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:2px;background:#0a66c2}
+.links .li i img{width:10px;height:10px}
+
+/* three screens, one dashboard */
+.stack{position:absolute;right:58px;top:112px;width:500px;height:430px;perspective:1300px}
+.scr{position:absolute;width:360px;aspect-ratio:16/9;border:1px solid rgba(236,230,218,.28);background:#000;overflow:hidden;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);transform-style:preserve-3d}
+.scr img{width:100%;height:100%;object-fit:cover;display:block}
+.s1{left:0;top:0;transform:rotateY(-16deg) rotateX(4deg) translateZ(-40px)}
+.s2{left:70px;top:112px;transform:rotateY(-16deg) rotateX(4deg) translateZ(0)}
+.s3{left:140px;top:224px;transform:rotateY(-16deg) rotateX(4deg) translateZ(40px)}
+.s2 img{object-position:0 0}
+.lab{position:absolute;left:10px;top:10px;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;background:rgba(12,16,24,.86);border:1px solid var(--hair);color:var(--ink);display:flex;gap:7px;align-items:center}
+.lab b{color:var(--gold);font-weight:600}
+.glow{position:absolute;right:160px;top:250px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(201,166,107,.12),transparent 65%);filter:blur(10px)}
+</style>
+</head>
+<body>
+  <div class="shade"></div>
+  <div class="rule"></div>
+  <div class="grain"></div>
+  <div class="glow"></div>
+
+  <section class="copy">
+    <div class="kicker"><i></i>The building is the chart · Open source</div>
+    <h1>Meridian<br>Residences</h1>
+    <p class="tag">Every window is a home. Its light is the rent.</p>
+    <p class="lede">One dashboard, three ways, one semantic model: a <b>standalone HTML</b> page, a <b>Power BI report page</b> that runs the same code as a custom visual, and a <b>Fabric app</b> built in Power BI Desktop for Apps.</p>
+    <div class="chips">
+      <span class="chip" style="--c:#e34f26"><s></s>HTML · Canvas 2D</span>
+      <span class="chip" style="--c:#f2c811"><s></s>Power BI · PBIP</span>
+      <span class="chip" style="--c:#f2c811"><s></s>Custom visual</span>
+      <span class="chip" style="--c:#0f9d9a"><s></s>Microsoft Fabric apps</span>
+      <span class="chip" style="--c:#c9a66b"><s></s>DAX · TMDL</span>
+            <span class="chip" style="--c:#e0614a"><s></s>Art first · fal.ai</span>
+      <span class="chip" style="--c:#8f8e88"><s></s>Open source</span>
+    </div>
+  </section>
+
+  <div class="sign">
+    <div><div class="by">Designed and built by</div><div class="name">Gus Bavia</div></div>
+    <div class="links"><span>github.com/gusbavia/the-building-is-the-chart</span><br><span class="li"><i><img src="../img/icons/linkedin.svg" alt=""></i>linkedin.com/in/gusbavia</span> &nbsp;·&nbsp; gusbavia.com</div>
+  </div>
+
+  <div class="stack">
+    <div class="scr s1"><img src="../img/stills/floor-plan.jpg" alt=""><div class="lab"><b>01</b>Standalone HTML · floor plan</div></div>
+    <div class="scr s2"><img src="../img/power-bi-page/ledger-page-in-power-bi-desktop.jpg" alt=""><div class="lab"><b>02</b>Power BI page · ledger</div></div>
+    <div class="scr s3"><img src="app-preview.jpg" alt=""><div class="lab"><b>03</b>Fabric app · tower</div></div>
+  </div>
+</body>
+</html>

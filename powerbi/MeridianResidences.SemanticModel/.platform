@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Meridian Residences"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "609de2ad-5001-5bad-ae49-624d297a61e8"
+  }
+}

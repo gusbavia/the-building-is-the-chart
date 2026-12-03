@@ -1,0 +1,17 @@
+EVALUATE
+SELECTCOLUMNS (
+    'fact_unit_status',
+    "UnitId", 'fact_unit_status'[unit_id],
+    "Floor", RELATED ( 'dim_unit'[floor] ),
+    "Position", RELATED ( 'dim_unit'[position] ),
+    "HomeType", RELATED ( 'dim_unit'[home_type] ),
+    "Resident", RELATED ( 'dim_unit'[resident_name] ),
+    "MonthlyFee", RELATED ( 'dim_unit'[monthly_fee_usd] ),
+    "Status", 'fact_unit_status'[status_key],
+    "StatusLabel", RELATED ( 'dim_status'[status_label] ),
+    "ColourDay", RELATED ( 'dim_status'[colour_day] ),
+    "ColourNight", RELATED ( 'dim_status'[colour_night] ),
+    "DaysOverdue", 'fact_unit_status'[days_overdue],
+    "Arrears", 'fact_unit_status'[arrears_usd]
+)
+ORDER BY [Floor] DESC, [Position]

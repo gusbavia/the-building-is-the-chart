@@ -1,0 +1,17 @@
+{
+		"version": "1.0.0.0",
+		"author": {"name":"Gus Bavia","email":"gusbavia@users.noreply.github.com"},
+		"resources": [
+			{
+				"resourceId": "rId0",
+				"sourceType": 5,
+				"file": "resources/residencesTower7A7F53468BB34EA48E0A152B72EB0024.pbiviz.json"
+			}
+		],
+		"visual": {"name":"residencesTower","displayName":"Meridian Residences · Tower","guid":"residencesTower7A7F53468BB34EA48E0A152B72EB0024","visualClassName":"Visual","version":"1.0.0.0","description":"Meridian Residences, Tower A: the residential tower dashboard as one Power BI visual. Every window is a home lit by its fee status; drill from the tower to a floor to one apartment. Fed by dim_unit[unit_id] and [Unit Record JSON].","supportUrl":"https://github.com/gusbavia/the-building-is-the-chart","gitHubUrl":"https://github.com/gusbavia/the-building-is-the-chart"},
+		"metadata": {
+			"pbivizjson": {
+				"resourceId": "rId0"
+			}
+		}
+	}

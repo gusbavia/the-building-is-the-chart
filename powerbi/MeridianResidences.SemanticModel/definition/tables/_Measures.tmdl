@@ -1,0 +1,287 @@
+/// Every figure on the page, defined once. Display folders follow the reading order of the dashboard.
+table _Measures
+	lineageTag: 0ea10c4f-3ad7-5478-848c-9a18433fc37d
+
+	/// Homes in the current filter (one row per home in the 5 Nov snapshot).
+	measure Homes = COUNTROWS ( fact_unit_status )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: e365d1a8-0984-5955-9499-6770c1695422
+
+	/// Homes whose November fee is settled.
+	measure 'Paid Homes' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[status_key] = "Paid" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: 559529ac-d05c-54ca-96c8-ecdeeecf7bb3
+
+	/// Homes whose November fee falls due on the 8 Nov debit run (due this week, not late yet).
+	measure 'Due Homes' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[status_key] = "Due" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: 3b746bc2-ffcf-5d34-b048-2eaf868d2b5f
+
+	/// Homes with at least one billed month past due and unpaid.
+	measure 'Overdue Homes' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[status_key] = "Overdue" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: a1a1ad0c-b00b-5972-a8a1-873809f89a33
+
+	/// Developer stock, not billed.
+	measure 'Vacant Homes' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[status_key] = "Vacant" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: a55795b9-c42f-5642-9d5f-74cf37729f5d
+
+	/// Billed homes: everything that is not vacant.
+	measure 'Occupied Homes' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[status_key] <> "Vacant" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: 6b4f2359-cfcb-5ad7-b998-1e64bbc54504
+
+	measure 'Owner-occupied Homes' = CALCULATE ( [Homes], KEEPFILTERS ( dim_unit[occupancy] = "Owner-occupied" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: 68c5cf75-dd4b-5fb9-8ca4-b0c1a75242a6
+
+	measure 'Tenanted Homes' = CALCULATE ( [Homes], KEEPFILTERS ( dim_unit[occupancy] = "Tenanted" ) )
+		formatString: #,0
+		displayFolder: 1. Homes
+		lineageTag: 313ea5cf-fe1a-5b17-9eb6-bc3ec5070a76
+
+	/// November fees billed: the monthly fee of every occupied home.
+	measure 'Fees Billed' =
+			CALCULATE (
+			    SUMX ( fact_unit_status, RELATED ( dim_unit[monthly_fee_usd] ) ),
+			    KEEPFILTERS ( fact_unit_status[status_key] <> "Vacant" )
+			)
+		formatString: \$#,0
+		displayFolder: 2. Collections
+		lineageTag: b0db848f-3e67-59be-a0aa-4dd5835746b7
+
+	/// November fees already paid.
+	measure 'Fees Collected' =
+			CALCULATE (
+			    SUMX ( fact_unit_status, RELATED ( dim_unit[monthly_fee_usd] ) ),
+			    KEEPFILTERS ( fact_unit_status[status_key] = "Paid" )
+			)
+		formatString: \$#,0
+		displayFolder: 2. Collections
+		lineageTag: d54ac915-d3c8-5c03-98dd-4de39cf8b002
+
+	/// Share of November fees collected, by value. 89.7% for the whole tower.
+	measure 'Collection Rate' = DIVIDE ( [Fees Collected], [Fees Billed] )
+		formatString: 0.0%
+		displayFolder: 2. Collections
+		lineageTag: c2e58c3b-9a18-53ab-bfbc-c743ae72dda3
+
+	/// November fees of the homes on the 8 Nov debit run.
+	measure 'Fees Due This Week' =
+			CALCULATE (
+			    SUMX ( fact_unit_status, RELATED ( dim_unit[monthly_fee_usd] ) ),
+			    KEEPFILTERS ( fact_unit_status[status_key] = "Due" )
+			)
+		formatString: \$#,0
+		displayFolder: 2. Collections
+		lineageTag: a16c52fb-cd21-5348-aa24-beffa57d3a59
+
+	/// Billed months past their due date and still unpaid, in USD. USD 28,760 for the whole tower.
+	measure Arrears = SUM ( fact_unit_status[arrears_usd] )
+		formatString: \$#,0
+		displayFolder: 3. Arrears
+		lineageTag: bba62c58-8942-5a48-982a-d4ac7d55e5b6
+
+	/// Share of total arrears, for example by ageing band.
+	measure 'Arrears Share' =
+			DIVIDE (
+			    [Arrears],
+			    CALCULATE ( [Arrears], REMOVEFILTERS ( fact_unit_status[ageing_bucket], fact_unit_status[ageing_order] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 3. Arrears
+		lineageTag: 71953292-dd2e-553c-84b5-55e9233710aa
+
+	/// Days since the oldest unpaid fee fell due.
+	measure 'Oldest Days Overdue' = MAX ( fact_unit_status[days_overdue] )
+		formatString: #,0
+		displayFolder: 3. Arrears
+		lineageTag: f0199def-2b72-5ef8-9d19-4dc51de5fc67
+
+	measure 'Homes Past 60 Days' = CALCULATE ( [Homes], KEEPFILTERS ( fact_unit_status[ageing_order] = 3 ) )
+		formatString: #,0
+		displayFolder: 3. Arrears
+		lineageTag: cad9b4d9-f664-59bf-928d-b61af0c80f64
+
+	measure 'Arrears Past 60 Days' = CALCULATE ( [Arrears], KEEPFILTERS ( fact_unit_status[ageing_order] = 3 ) )
+		formatString: \$#,0
+		displayFolder: 3. Arrears
+		lineageTag: da643d28-a787-540f-a71a-852583e25a67
+
+	measure 'Floors With Arrears' =
+			COUNTROWS (
+			    SUMMARIZE ( FILTER ( fact_unit_status, fact_unit_status[arrears_usd] > 0 ), dim_unit[floor] )
+			)
+		formatString: #,0
+		displayFolder: 3. Arrears
+		lineageTag: 9d4f3202-dd72-5329-af0a-a5e2b21cb8c4
+
+	measure 'Reminders Sent' = COUNTROWS ( fact_reminder )
+		formatString: #,0
+		displayFolder: 4. History
+		lineageTag: 552ff01d-9380-5373-888c-87514f6b86a1
+
+	measure 'Months On Time' = CALCULATE ( COUNTROWS ( fact_fee ), KEEPFILTERS ( fact_fee[outcome_key] = "ontime" ) )
+		formatString: #,0
+		displayFolder: 4. History
+		lineageTag: 3b1b0ac3-920a-5431-8cd6-3d3166303d81
+
+	measure 'Months Late' = CALCULATE ( COUNTROWS ( fact_fee ), KEEPFILTERS ( fact_fee[outcome_key] = "late" ) )
+		formatString: #,0
+		displayFolder: 4. History
+		lineageTag: 9df6d538-39df-52ff-8503-c48b5ffed48a
+
+	measure 'Months Unpaid' = CALCULATE ( COUNTROWS ( fact_fee ), KEEPFILTERS ( fact_fee[outcome_key] = "unpaid" ) )
+		formatString: #,0
+		displayFolder: 4. History
+		lineageTag: 88105bf3-21eb-5ed8-8ee0-ed0fe58b1a97
+
+	/// Share of settled or overdue billing months that were paid on time.
+	measure 'On-time Rate' = DIVIDE ( [Months On Time], [Months On Time] + [Months Late] + [Months Unpaid] )
+		formatString: 0.0%
+		displayFolder: 4. History
+		lineageTag: 9d013238-d245-5f96-a5b5-1a922088ce27
+
+	/// Fees paid over the 12 billing months.
+	measure 'Fees Paid' = SUM ( fact_fee[fee_paid_usd] )
+		formatString: \$#,0
+		displayFolder: 4. History
+		lineageTag: 5d72870b-4145-5930-869a-6c54f2e7a695
+
+	/// The sentence that heads the tower view, written from the data.
+	measure Headline =
+			VAR n = COALESCE ( [Overdue Homes], 0 )
+			VAR w =
+			    SWITCH (
+			        n,
+			        0, "No", 1, "One", 2, "Two", 3, "Three", 4, "Four", 5, "Five", 6, "Six",
+			        7, "Seven", 8, "Eight", 9, "Nine", 10, "Ten", 11, "Eleven", 12, "Twelve",
+			        FORMAT ( n, "0" )
+			    )
+			RETURN
+			    w & IF ( n = 1, " home is overdue; ", " homes are overdue; " )
+			        & "USD " & FORMAT ( COALESCE ( [Arrears], 0 ), "#,0" ) & " is in arrears."
+		displayFolder: 5. Text
+		lineageTag: 8bbe6117-595b-5aa6-bf01-adae9ef61cc4
+
+	measure Lead =
+			FORMAT ( [Collection Rate], "0.0%" ) & " of November fees collected by value; "
+			    & FORMAT ( COALESCE ( [Due Homes], 0 ), "0" ) & " homes fall due this week."
+		displayFolder: 5. Text
+		lineageTag: 83f1566a-db07-5a6d-87a6-a85b445c0d39
+
+	/// Night colour of the status of a single home, for conditional formatting.
+	measure 'Status Colour' =
+			IF (
+			    HASONEVALUE ( dim_unit[unit_id] ),
+			    MAXX ( fact_unit_status, RELATED ( dim_status[colour_night] ) )
+			)
+		displayFolder: 6. Visual helpers
+		lineageTag: b2a4be45-004e-574b-af17-738ecba99bdf
+
+	/// Six status dots for one floor, as an SVG image. Put it in a table by dim_unit[floor] with the image size at 110 x 18.
+	measure 'Floor Dots SVG' =
+			VAR dots =
+			    ADDCOLUMNS (
+			        VALUES ( dim_unit[position_index] ),
+			        "@c", CALCULATE ( MAXX ( fact_unit_status, RELATED ( dim_status[colour_night] ) ) )
+			    )
+			VAR circles =
+			    CONCATENATEX (
+			        dots,
+			        "<circle cx='" & ( dim_unit[position_index] * 18 - 8 ) & "' cy='9' r='5.5' fill='" & SUBSTITUTE ( [@c], "#", "%23" ) & "'/>",
+			        "",
+			        dim_unit[position_index], ASC
+			    )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_unit[floor] ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='110' height='18'>" & circles & "</svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: 6. Visual helpers
+		lineageTag: 49015e95-6839-5640-8100-fc954c114258
+
+	/// One home as a JSON object (attributes, November status, 12 billing months, reminders). Feeds the Meridian Residences tower visual, with dim_unit[unit_id].
+	measure 'Unit Record JSON' =
+			// One home as one JSON object: who lives there, the November status, the 12 billing months and the reminders.
+			// It feeds the Meridian Residences tower visual (powerbi-visual/): put dim_unit[unit_id] and this measure in it,
+			// one row per home. The visual runs the page's own logic on these rows, so the model stays the only source.
+			VAR _id = SELECTEDVALUE ( dim_unit[unit_id] )
+			VAR _iso = "yyyy-mm-dd"
+			VAR _owner =
+			    SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_unit[owner_name] ), "\", "\\" ), """", "\""" )
+			VAR _resident =
+			    SUBSTITUTE ( SUBSTITUTE ( SELECTEDVALUE ( dim_unit[resident_name] ), "\", "\\" ), """", "\""" )
+			VAR _hist =
+			    CONCATENATEX (
+			        fact_fee,
+			        "[""" & FORMAT ( fact_fee[billing_month], _iso )
+			            & """,""" & fact_fee[outcome_key]
+			            & """,""" & FORMAT ( fact_fee[due_date], _iso )
+			            & """,""" & FORMAT ( fact_fee[paid_date], _iso )
+			            & """," & FORMAT ( fact_fee[days_late], "0" ) & "]",
+			        ",",
+			        fact_fee[billing_month], ASC
+			    )
+			VAR _reminders =
+			    CONCATENATEX (
+			        fact_reminder,
+			        "[""" & FORMAT ( fact_reminder[reminder_date], _iso )
+			            & """,""" & fact_reminder[reminder_type]
+			            & """,""" & fact_reminder[channel] & """]",
+			        ",",
+			        fact_reminder[reminder_seq], ASC
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _id ),
+			        "{""id"":""" & FORMAT ( _id, "0" )
+			            & """,""floor"":" & FORMAT ( SELECTEDVALUE ( dim_unit[floor] ), "0" )
+			            & ",""pos"":""" & SELECTEDVALUE ( dim_unit[position] )
+			            & """,""type"":""" & SELECTEDVALUE ( dim_unit[home_type] )
+			            & """,""tier"":""" & SELECTEDVALUE ( dim_unit[tier] )
+			            & """,""area"":" & FORMAT ( SELECTEDVALUE ( dim_unit[area_m2] ), "0" )
+			            & ",""fee"":" & FORMAT ( SELECTEDVALUE ( dim_unit[monthly_fee_usd] ), "0" )
+			            & ",""dueDay"":" & FORMAT ( COALESCE ( SELECTEDVALUE ( dim_unit[debit_day] ), 1 ), "0" )
+			            & ",""occ"":""" & SELECTEDVALUE ( dim_unit[occupancy] )
+			            & """,""owner"":""" & _owner
+			            & """,""resident"":""" & _resident
+			            & """,""contact"":""" & SELECTEDVALUE ( dim_unit[preferred_contact] )
+			            & """,""status"":""" & SELECTEDVALUE ( fact_unit_status[status_key] )
+			            & """,""daysOver"":" & FORMAT ( COALESCE ( SUM ( fact_unit_status[days_overdue] ), 0 ), "0" )
+			            & ",""arrears"":" & FORMAT ( COALESCE ( SUM ( fact_unit_status[arrears_usd] ), 0 ), "0" )
+			            & ",""lastPaid"":""" & FORMAT ( MAX ( fact_unit_status[last_paid_date] ), _iso )
+			            & """,""asOf"":""" & FORMAT ( MAX ( fact_unit_status[as_of_date] ), _iso )
+			            & """,""hist"":[" & _hist
+			            & "],""reminders"":[" & _reminders & "]}"
+			    )
+		displayFolder: 7. Visual feed
+		lineageTag: 97e1342d-729f-546e-ae4f-eb28568fc203
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 25bce396-3a28-584a-b59b-7b122332bdbc
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = Text.Type], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,283 @@
+/// Snapshot as of 5 Nov 2026, one row per home: its status, days overdue, ageing band and arrears. This is what lights each window on the tower.
+table fact_unit_status
+	lineageTag: d443ed10-06e2-59e8-916e-dc81af9a148d
+
+	column unit_id
+		dataType: int64
+		isHidden
+		lineageTag: fe826410-bae4-514f-98aa-f46eb59af9ad
+		summarizeBy: none
+		sourceColumn: unit_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column as_of_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fd427bde-c64e-555f-8044-536eda08a182
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Paid, Due (fee falls due on the 8 Nov debit run), Overdue, Vacant.
+	column status_key
+		dataType: string
+		isHidden
+		lineageTag: 19141259-3074-5893-9764-239ca70a61e0
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Days since the oldest unpaid fee fell due. 0 when nothing is overdue.
+	column days_overdue
+		dataType: int64
+		lineageTag: 7e412ccf-6226-59ca-9662-57f47b942e45
+		summarizeBy: none
+		sourceColumn: days_overdue
+
+		annotation SummarizationSetBy = Automatic
+
+	/// 1 to 30 days, 31 to 60 days, 61 days and over. Blank when the home has no arrears.
+	column ageing_bucket
+		dataType: string
+		lineageTag: 2e5506fb-1bd0-59fb-8f41-959c58d15207
+		summarizeBy: none
+		sourceColumn: ageing_bucket
+		sortByColumn: ageing_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column ageing_order
+		dataType: int64
+		isHidden
+		lineageTag: 72d9ab6f-1f99-5ede-b8dc-9e1844c4c2f5
+		summarizeBy: none
+		sourceColumn: ageing_order
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Billed months past their due date and still unpaid, times the monthly fee.
+	column arrears_usd
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: 64641eac-e170-5e52-9c4f-20d9dd4ce143
+		summarizeBy: sum
+		sourceColumn: arrears_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_unpaid
+		dataType: int64
+		lineageTag: 861b9b61-fe94-552f-a280-a545c1f8d944
+		summarizeBy: none
+		sourceColumn: months_unpaid
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_paid_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 648bf5d6-c4a4-5286-bfc9-1c96436267f1
+		summarizeBy: none
+		sourceColumn: last_paid_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column reminders_sent
+		dataType: int64
+		lineageTag: eb734d00-d361-5109-81f6-567184b2a8aa
+		summarizeBy: none
+		sourceColumn: reminders_sent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_unit_status = m
+		mode: import
+		source =
+				let
+				    // Fictional rows, generated from seed 1630 by scripts/export-data.mjs (same data as /data/fact_unit_status.csv)
+				    Source = #table(
+				        type table [unit_id = Int64.Type, as_of_date = Date.Type, status_key = Text.Type, days_overdue = Int64.Type, ageing_bucket = Text.Type, ageing_order = Int64.Type, arrears_usd = Int64.Type, months_unpaid = Int64.Type, last_paid_date = Date.Type, reminders_sent = Int64.Type],
+				        {
+				            {101, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {102, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {103, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {104, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {105, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {106, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {201, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {202, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {203, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {204, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {205, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {206, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {301, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {302, #date(2026, 11, 5), "Overdue", 4, "1 to 30 days", 1, 1390, 1, #date(2026, 10, 5), 1},
+				            {303, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {304, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {305, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {306, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {401, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {402, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {403, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 7), 1},
+				            {404, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {405, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {406, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {501, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {502, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {503, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {504, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 8), 1},
+				            {505, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {506, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {601, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {602, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {603, #date(2026, 11, 5), "Overdue", 35, "31 to 60 days", 2, 1980, 2, #date(2026, 9, 1), 3},
+				            {604, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {605, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {606, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {701, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {702, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {703, #date(2026, 11, 5), "Overdue", 28, "1 to 30 days", 1, 995, 1, #date(2026, 9, 8), 2},
+				            {704, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {705, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {706, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {801, #date(2026, 11, 5), "Overdue", 96, "61 days and over", 3, 8700, 4, #date(2026, 7, 1), 5},
+				            {802, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {803, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {804, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {805, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {806, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {901, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {902, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {903, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {904, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {905, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {906, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1001, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1002, #date(2026, 11, 5), "Overdue", 58, "31 to 60 days", 2, 2950, 2, #date(2026, 8, 17), 3},
+				            {1003, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1004, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 7), 1},
+				            {1005, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1006, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1101, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1102, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1103, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1104, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1105, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1106, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1201, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {1202, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1203, #date(2026, 11, 5), "Overdue", 89, "61 days and over", 3, 3120, 3, #date(2026, 7, 9), 5},
+				            {1204, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1205, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1206, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1301, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1302, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1303, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1304, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1305, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1306, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1401, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1402, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1403, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1404, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1405, #date(2026, 11, 5), "Overdue", 4, "1 to 30 days", 1, 1490, 1, #date(2026, 10, 14), 1},
+				            {1406, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1501, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1502, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1503, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1504, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 13), 1},
+				            {1505, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1506, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1601, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1602, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 8), 1},
+				            {1603, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1604, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1605, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1606, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1701, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1702, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1703, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {1704, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 6), 1},
+				            {1705, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1706, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1801, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1802, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1803, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {1804, #date(2026, 11, 5), "Overdue", 65, "61 days and over", 3, 3165, 3, #date(2026, 8, 1), 4},
+				            {1805, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1806, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {1901, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1902, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1903, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {1904, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 8), 1},
+				            {1905, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {1906, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2001, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2002, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2003, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2004, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2005, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2006, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2101, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2102, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {2103, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2104, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2105, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2106, #date(2026, 11, 5), "Overdue", 35, "31 to 60 days", 2, 4970, 2, #date(2026, 8, 31), 3},
+				            {2201, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 3), 0},
+				            {2202, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2203, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2204, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {2205, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2206, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2301, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2302, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2303, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2304, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2305, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2306, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2401, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2402, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2403, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2404, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 8), 1},
+				            {2405, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2406, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2501, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2502, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2503, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2504, #date(2026, 11, 5), "Due", 0, null, 0, 0, 0, #date(2026, 10, 7), 1},
+				            {2505, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2506, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 3), 0},
+				            {2601, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2602, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2603, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2604, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2605, #date(2026, 11, 5), "Vacant", 0, null, 0, 0, 0, null, 0},
+				            {2606, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2701, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2702, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2703, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2704, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2705, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2706, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2801, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 4), 0},
+				            {2802, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2803, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 11, 1), 0},
+				            {2804, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 31), 0},
+				            {2805, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0},
+				            {2806, #date(2026, 11, 5), "Paid", 0, null, 0, 0, 0, #date(2026, 10, 30), 0}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

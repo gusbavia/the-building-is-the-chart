@@ -1,0 +1,500 @@
+/// Calendar from 1 Dec 2025 to 31 Dec 2026. Marked as the date table.
+table dim_date
+	lineageTag: 85eb7b8e-51b5-537d-93d9-ab697a4f75f4
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 6246779b-f0c6-544d-80f1-c1ed6916246a
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: 5b7c407e-3247-5e1f-8809-6f51e1790568
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		isHidden
+		lineageTag: b5880ade-273e-5945-9869-995388cd94ab
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 56c8f307-dded-5c5f-94a8-287e9a586bae
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short
+		dataType: string
+		lineageTag: ddcc05f1-42dc-5122-83ad-0d9667503f04
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 8b10d42a-6d66-5527-96cc-4c57407b4770
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 44ec1d4b-0af2-5313-b1e1-d32eb79d76cf
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_month
+		dataType: int64
+		lineageTag: f3248317-515a-5ac7-8a86-c9aa96cd36ed
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	/// True for the 12 billing months in fact_fee (Dec 2025 to Nov 2026).
+	column is_billing_month
+		dataType: boolean
+		lineageTag: 02132d8f-a295-5694-82cf-6bd46a3dc1f0
+		summarizeBy: none
+		sourceColumn: is_billing_month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    // Fictional rows, generated from seed 1630 by scripts/export-data.mjs (same data as /data/dim_date.csv)
+				    Source = #table(
+				        type table [date = Date.Type, year = Int64.Type, month_number = Int64.Type, month_name = Text.Type, month_short = Text.Type, year_month = Text.Type, month_start = Date.Type, day_of_month = Int64.Type, is_billing_month = Logical.Type],
+				        {
+				            {#date(2025, 12, 1), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 1, true},
+				            {#date(2025, 12, 2), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 2, true},
+				            {#date(2025, 12, 3), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 3, true},
+				            {#date(2025, 12, 4), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 4, true},
+				            {#date(2025, 12, 5), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 5, true},
+				            {#date(2025, 12, 6), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 6, true},
+				            {#date(2025, 12, 7), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 7, true},
+				            {#date(2025, 12, 8), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 8, true},
+				            {#date(2025, 12, 9), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 9, true},
+				            {#date(2025, 12, 10), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 10, true},
+				            {#date(2025, 12, 11), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 11, true},
+				            {#date(2025, 12, 12), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 12, true},
+				            {#date(2025, 12, 13), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 13, true},
+				            {#date(2025, 12, 14), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 14, true},
+				            {#date(2025, 12, 15), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 15, true},
+				            {#date(2025, 12, 16), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 16, true},
+				            {#date(2025, 12, 17), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 17, true},
+				            {#date(2025, 12, 18), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 18, true},
+				            {#date(2025, 12, 19), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 19, true},
+				            {#date(2025, 12, 20), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 20, true},
+				            {#date(2025, 12, 21), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 21, true},
+				            {#date(2025, 12, 22), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 22, true},
+				            {#date(2025, 12, 23), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 23, true},
+				            {#date(2025, 12, 24), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 24, true},
+				            {#date(2025, 12, 25), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 25, true},
+				            {#date(2025, 12, 26), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 26, true},
+				            {#date(2025, 12, 27), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 27, true},
+				            {#date(2025, 12, 28), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 28, true},
+				            {#date(2025, 12, 29), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 29, true},
+				            {#date(2025, 12, 30), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 30, true},
+				            {#date(2025, 12, 31), 2025, 12, "December", "Dec", "2025-12", #date(2025, 12, 1), 31, true},
+				            {#date(2026, 1, 1), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 1, true},
+				            {#date(2026, 1, 2), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 2, true},
+				            {#date(2026, 1, 3), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 3, true},
+				            {#date(2026, 1, 4), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 4, true},
+				            {#date(2026, 1, 5), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 5, true},
+				            {#date(2026, 1, 6), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 6, true},
+				            {#date(2026, 1, 7), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 7, true},
+				            {#date(2026, 1, 8), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 8, true},
+				            {#date(2026, 1, 9), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 9, true},
+				            {#date(2026, 1, 10), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 10, true},
+				            {#date(2026, 1, 11), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 11, true},
+				            {#date(2026, 1, 12), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 12, true},
+				            {#date(2026, 1, 13), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 13, true},
+				            {#date(2026, 1, 14), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 14, true},
+				            {#date(2026, 1, 15), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 15, true},
+				            {#date(2026, 1, 16), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 16, true},
+				            {#date(2026, 1, 17), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 17, true},
+				            {#date(2026, 1, 18), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 18, true},
+				            {#date(2026, 1, 19), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 19, true},
+				            {#date(2026, 1, 20), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 20, true},
+				            {#date(2026, 1, 21), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 21, true},
+				            {#date(2026, 1, 22), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 22, true},
+				            {#date(2026, 1, 23), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 23, true},
+				            {#date(2026, 1, 24), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 24, true},
+				            {#date(2026, 1, 25), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 25, true},
+				            {#date(2026, 1, 26), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 26, true},
+				            {#date(2026, 1, 27), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 27, true},
+				            {#date(2026, 1, 28), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 28, true},
+				            {#date(2026, 1, 29), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 29, true},
+				            {#date(2026, 1, 30), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 30, true},
+				            {#date(2026, 1, 31), 2026, 1, "January", "Jan", "2026-01", #date(2026, 1, 1), 31, true},
+				            {#date(2026, 2, 1), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 1, true},
+				            {#date(2026, 2, 2), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 2, true},
+				            {#date(2026, 2, 3), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 3, true},
+				            {#date(2026, 2, 4), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 4, true},
+				            {#date(2026, 2, 5), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 5, true},
+				            {#date(2026, 2, 6), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 6, true},
+				            {#date(2026, 2, 7), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 7, true},
+				            {#date(2026, 2, 8), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 8, true},
+				            {#date(2026, 2, 9), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 9, true},
+				            {#date(2026, 2, 10), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 10, true},
+				            {#date(2026, 2, 11), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 11, true},
+				            {#date(2026, 2, 12), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 12, true},
+				            {#date(2026, 2, 13), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 13, true},
+				            {#date(2026, 2, 14), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 14, true},
+				            {#date(2026, 2, 15), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 15, true},
+				            {#date(2026, 2, 16), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 16, true},
+				            {#date(2026, 2, 17), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 17, true},
+				            {#date(2026, 2, 18), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 18, true},
+				            {#date(2026, 2, 19), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 19, true},
+				            {#date(2026, 2, 20), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 20, true},
+				            {#date(2026, 2, 21), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 21, true},
+				            {#date(2026, 2, 22), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 22, true},
+				            {#date(2026, 2, 23), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 23, true},
+				            {#date(2026, 2, 24), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 24, true},
+				            {#date(2026, 2, 25), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 25, true},
+				            {#date(2026, 2, 26), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 26, true},
+				            {#date(2026, 2, 27), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 27, true},
+				            {#date(2026, 2, 28), 2026, 2, "February", "Feb", "2026-02", #date(2026, 2, 1), 28, true},
+				            {#date(2026, 3, 1), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 1, true},
+				            {#date(2026, 3, 2), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 2, true},
+				            {#date(2026, 3, 3), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 3, true},
+				            {#date(2026, 3, 4), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 4, true},
+				            {#date(2026, 3, 5), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 5, true},
+				            {#date(2026, 3, 6), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 6, true},
+				            {#date(2026, 3, 7), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 7, true},
+				            {#date(2026, 3, 8), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 8, true},
+				            {#date(2026, 3, 9), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 9, true},
+				            {#date(2026, 3, 10), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 10, true},
+				            {#date(2026, 3, 11), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 11, true},
+				            {#date(2026, 3, 12), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 12, true},
+				            {#date(2026, 3, 13), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 13, true},
+				            {#date(2026, 3, 14), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 14, true},
+				            {#date(2026, 3, 15), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 15, true},
+				            {#date(2026, 3, 16), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 16, true},
+				            {#date(2026, 3, 17), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 17, true},
+				            {#date(2026, 3, 18), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 18, true},
+				            {#date(2026, 3, 19), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 19, true},
+				            {#date(2026, 3, 20), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 20, true},
+				            {#date(2026, 3, 21), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 21, true},
+				            {#date(2026, 3, 22), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 22, true},
+				            {#date(2026, 3, 23), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 23, true},
+				            {#date(2026, 3, 24), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 24, true},
+				            {#date(2026, 3, 25), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 25, true},
+				            {#date(2026, 3, 26), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 26, true},
+				            {#date(2026, 3, 27), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 27, true},
+				            {#date(2026, 3, 28), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 28, true},
+				            {#date(2026, 3, 29), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 29, true},
+				            {#date(2026, 3, 30), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 30, true},
+				            {#date(2026, 3, 31), 2026, 3, "March", "Mar", "2026-03", #date(2026, 3, 1), 31, true},
+				            {#date(2026, 4, 1), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 1, true},
+				            {#date(2026, 4, 2), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 2, true},
+				            {#date(2026, 4, 3), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 3, true},
+				            {#date(2026, 4, 4), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 4, true},
+				            {#date(2026, 4, 5), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 5, true},
+				            {#date(2026, 4, 6), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 6, true},
+				            {#date(2026, 4, 7), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 7, true},
+				            {#date(2026, 4, 8), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 8, true},
+				            {#date(2026, 4, 9), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 9, true},
+				            {#date(2026, 4, 10), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 10, true},
+				            {#date(2026, 4, 11), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 11, true},
+				            {#date(2026, 4, 12), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 12, true},
+				            {#date(2026, 4, 13), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 13, true},
+				            {#date(2026, 4, 14), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 14, true},
+				            {#date(2026, 4, 15), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 15, true},
+				            {#date(2026, 4, 16), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 16, true},
+				            {#date(2026, 4, 17), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 17, true},
+				            {#date(2026, 4, 18), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 18, true},
+				            {#date(2026, 4, 19), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 19, true},
+				            {#date(2026, 4, 20), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 20, true},
+				            {#date(2026, 4, 21), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 21, true},
+				            {#date(2026, 4, 22), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 22, true},
+				            {#date(2026, 4, 23), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 23, true},
+				            {#date(2026, 4, 24), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 24, true},
+				            {#date(2026, 4, 25), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 25, true},
+				            {#date(2026, 4, 26), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 26, true},
+				            {#date(2026, 4, 27), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 27, true},
+				            {#date(2026, 4, 28), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 28, true},
+				            {#date(2026, 4, 29), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 29, true},
+				            {#date(2026, 4, 30), 2026, 4, "April", "Apr", "2026-04", #date(2026, 4, 1), 30, true},
+				            {#date(2026, 5, 1), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 1, true},
+				            {#date(2026, 5, 2), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 2, true},
+				            {#date(2026, 5, 3), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 3, true},
+				            {#date(2026, 5, 4), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 4, true},
+				            {#date(2026, 5, 5), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 5, true},
+				            {#date(2026, 5, 6), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 6, true},
+				            {#date(2026, 5, 7), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 7, true},
+				            {#date(2026, 5, 8), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 8, true},
+				            {#date(2026, 5, 9), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 9, true},
+				            {#date(2026, 5, 10), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 10, true},
+				            {#date(2026, 5, 11), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 11, true},
+				            {#date(2026, 5, 12), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 12, true},
+				            {#date(2026, 5, 13), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 13, true},
+				            {#date(2026, 5, 14), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 14, true},
+				            {#date(2026, 5, 15), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 15, true},
+				            {#date(2026, 5, 16), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 16, true},
+				            {#date(2026, 5, 17), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 17, true},
+				            {#date(2026, 5, 18), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 18, true},
+				            {#date(2026, 5, 19), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 19, true},
+				            {#date(2026, 5, 20), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 20, true},
+				            {#date(2026, 5, 21), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 21, true},
+				            {#date(2026, 5, 22), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 22, true},
+				            {#date(2026, 5, 23), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 23, true},
+				            {#date(2026, 5, 24), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 24, true},
+				            {#date(2026, 5, 25), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 25, true},
+				            {#date(2026, 5, 26), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 26, true},
+				            {#date(2026, 5, 27), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 27, true},
+				            {#date(2026, 5, 28), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 28, true},
+				            {#date(2026, 5, 29), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 29, true},
+				            {#date(2026, 5, 30), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 30, true},
+				            {#date(2026, 5, 31), 2026, 5, "May", "May", "2026-05", #date(2026, 5, 1), 31, true},
+				            {#date(2026, 6, 1), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 1, true},
+				            {#date(2026, 6, 2), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 2, true},
+				            {#date(2026, 6, 3), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 3, true},
+				            {#date(2026, 6, 4), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 4, true},
+				            {#date(2026, 6, 5), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 5, true},
+				            {#date(2026, 6, 6), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 6, true},
+				            {#date(2026, 6, 7), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 7, true},
+				            {#date(2026, 6, 8), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 8, true},
+				            {#date(2026, 6, 9), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 9, true},
+				            {#date(2026, 6, 10), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 10, true},
+				            {#date(2026, 6, 11), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 11, true},
+				            {#date(2026, 6, 12), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 12, true},
+				            {#date(2026, 6, 13), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 13, true},
+				            {#date(2026, 6, 14), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 14, true},
+				            {#date(2026, 6, 15), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 15, true},
+				            {#date(2026, 6, 16), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 16, true},
+				            {#date(2026, 6, 17), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 17, true},
+				            {#date(2026, 6, 18), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 18, true},
+				            {#date(2026, 6, 19), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 19, true},
+				            {#date(2026, 6, 20), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 20, true},
+				            {#date(2026, 6, 21), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 21, true},
+				            {#date(2026, 6, 22), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 22, true},
+				            {#date(2026, 6, 23), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 23, true},
+				            {#date(2026, 6, 24), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 24, true},
+				            {#date(2026, 6, 25), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 25, true},
+				            {#date(2026, 6, 26), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 26, true},
+				            {#date(2026, 6, 27), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 27, true},
+				            {#date(2026, 6, 28), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 28, true},
+				            {#date(2026, 6, 29), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 29, true},
+				            {#date(2026, 6, 30), 2026, 6, "June", "June", "2026-06", #date(2026, 6, 1), 30, true},
+				            {#date(2026, 7, 1), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 1, true},
+				            {#date(2026, 7, 2), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 2, true},
+				            {#date(2026, 7, 3), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 3, true},
+				            {#date(2026, 7, 4), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 4, true},
+				            {#date(2026, 7, 5), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 5, true},
+				            {#date(2026, 7, 6), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 6, true},
+				            {#date(2026, 7, 7), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 7, true},
+				            {#date(2026, 7, 8), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 8, true},
+				            {#date(2026, 7, 9), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 9, true},
+				            {#date(2026, 7, 10), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 10, true},
+				            {#date(2026, 7, 11), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 11, true},
+				            {#date(2026, 7, 12), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 12, true},
+				            {#date(2026, 7, 13), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 13, true},
+				            {#date(2026, 7, 14), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 14, true},
+				            {#date(2026, 7, 15), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 15, true},
+				            {#date(2026, 7, 16), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 16, true},
+				            {#date(2026, 7, 17), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 17, true},
+				            {#date(2026, 7, 18), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 18, true},
+				            {#date(2026, 7, 19), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 19, true},
+				            {#date(2026, 7, 20), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 20, true},
+				            {#date(2026, 7, 21), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 21, true},
+				            {#date(2026, 7, 22), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 22, true},
+				            {#date(2026, 7, 23), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 23, true},
+				            {#date(2026, 7, 24), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 24, true},
+				            {#date(2026, 7, 25), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 25, true},
+				            {#date(2026, 7, 26), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 26, true},
+				            {#date(2026, 7, 27), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 27, true},
+				            {#date(2026, 7, 28), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 28, true},
+				            {#date(2026, 7, 29), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 29, true},
+				            {#date(2026, 7, 30), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 30, true},
+				            {#date(2026, 7, 31), 2026, 7, "July", "July", "2026-07", #date(2026, 7, 1), 31, true},
+				            {#date(2026, 8, 1), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 1, true},
+				            {#date(2026, 8, 2), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 2, true},
+				            {#date(2026, 8, 3), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 3, true},
+				            {#date(2026, 8, 4), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 4, true},
+				            {#date(2026, 8, 5), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 5, true},
+				            {#date(2026, 8, 6), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 6, true},
+				            {#date(2026, 8, 7), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 7, true},
+				            {#date(2026, 8, 8), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 8, true},
+				            {#date(2026, 8, 9), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 9, true},
+				            {#date(2026, 8, 10), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 10, true},
+				            {#date(2026, 8, 11), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 11, true},
+				            {#date(2026, 8, 12), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 12, true},
+				            {#date(2026, 8, 13), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 13, true},
+				            {#date(2026, 8, 14), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 14, true},
+				            {#date(2026, 8, 15), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 15, true},
+				            {#date(2026, 8, 16), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 16, true},
+				            {#date(2026, 8, 17), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 17, true},
+				            {#date(2026, 8, 18), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 18, true},
+				            {#date(2026, 8, 19), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 19, true},
+				            {#date(2026, 8, 20), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 20, true},
+				            {#date(2026, 8, 21), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 21, true},
+				            {#date(2026, 8, 22), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 22, true},
+				            {#date(2026, 8, 23), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 23, true},
+				            {#date(2026, 8, 24), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 24, true},
+				            {#date(2026, 8, 25), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 25, true},
+				            {#date(2026, 8, 26), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 26, true},
+				            {#date(2026, 8, 27), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 27, true},
+				            {#date(2026, 8, 28), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 28, true},
+				            {#date(2026, 8, 29), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 29, true},
+				            {#date(2026, 8, 30), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 30, true},
+				            {#date(2026, 8, 31), 2026, 8, "August", "Aug", "2026-08", #date(2026, 8, 1), 31, true},
+				            {#date(2026, 9, 1), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 1, true},
+				            {#date(2026, 9, 2), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 2, true},
+				            {#date(2026, 9, 3), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 3, true},
+				            {#date(2026, 9, 4), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 4, true},
+				            {#date(2026, 9, 5), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 5, true},
+				            {#date(2026, 9, 6), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 6, true},
+				            {#date(2026, 9, 7), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 7, true},
+				            {#date(2026, 9, 8), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 8, true},
+				            {#date(2026, 9, 9), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 9, true},
+				            {#date(2026, 9, 10), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 10, true},
+				            {#date(2026, 9, 11), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 11, true},
+				            {#date(2026, 9, 12), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 12, true},
+				            {#date(2026, 9, 13), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 13, true},
+				            {#date(2026, 9, 14), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 14, true},
+				            {#date(2026, 9, 15), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 15, true},
+				            {#date(2026, 9, 16), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 16, true},
+				            {#date(2026, 9, 17), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 17, true},
+				            {#date(2026, 9, 18), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 18, true},
+				            {#date(2026, 9, 19), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 19, true},
+				            {#date(2026, 9, 20), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 20, true},
+				            {#date(2026, 9, 21), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 21, true},
+				            {#date(2026, 9, 22), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 22, true},
+				            {#date(2026, 9, 23), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 23, true},
+				            {#date(2026, 9, 24), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 24, true},
+				            {#date(2026, 9, 25), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 25, true},
+				            {#date(2026, 9, 26), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 26, true},
+				            {#date(2026, 9, 27), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 27, true},
+				            {#date(2026, 9, 28), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 28, true},
+				            {#date(2026, 9, 29), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 29, true},
+				            {#date(2026, 9, 30), 2026, 9, "September", "Sept", "2026-09", #date(2026, 9, 1), 30, true},
+				            {#date(2026, 10, 1), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 1, true},
+				            {#date(2026, 10, 2), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 2, true},
+				            {#date(2026, 10, 3), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 3, true},
+				            {#date(2026, 10, 4), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 4, true},
+				            {#date(2026, 10, 5), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 5, true},
+				            {#date(2026, 10, 6), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 6, true},
+				            {#date(2026, 10, 7), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 7, true},
+				            {#date(2026, 10, 8), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 8, true},
+				            {#date(2026, 10, 9), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 9, true},
+				            {#date(2026, 10, 10), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 10, true},
+				            {#date(2026, 10, 11), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 11, true},
+				            {#date(2026, 10, 12), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 12, true},
+				            {#date(2026, 10, 13), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 13, true},
+				            {#date(2026, 10, 14), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 14, true},
+				            {#date(2026, 10, 15), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 15, true},
+				            {#date(2026, 10, 16), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 16, true},
+				            {#date(2026, 10, 17), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 17, true},
+				            {#date(2026, 10, 18), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 18, true},
+				            {#date(2026, 10, 19), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 19, true},
+				            {#date(2026, 10, 20), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 20, true},
+				            {#date(2026, 10, 21), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 21, true},
+				            {#date(2026, 10, 22), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 22, true},
+				            {#date(2026, 10, 23), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 23, true},
+				            {#date(2026, 10, 24), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 24, true},
+				            {#date(2026, 10, 25), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 25, true},
+				            {#date(2026, 10, 26), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 26, true},
+				            {#date(2026, 10, 27), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 27, true},
+				            {#date(2026, 10, 28), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 28, true},
+				            {#date(2026, 10, 29), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 29, true},
+				            {#date(2026, 10, 30), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 30, true},
+				            {#date(2026, 10, 31), 2026, 10, "October", "Oct", "2026-10", #date(2026, 10, 1), 31, true},
+				            {#date(2026, 11, 1), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 1, true},
+				            {#date(2026, 11, 2), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 2, true},
+				            {#date(2026, 11, 3), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 3, true},
+				            {#date(2026, 11, 4), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 4, true},
+				            {#date(2026, 11, 5), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 5, true},
+				            {#date(2026, 11, 6), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 6, true},
+				            {#date(2026, 11, 7), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 7, true},
+				            {#date(2026, 11, 8), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 8, true},
+				            {#date(2026, 11, 9), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 9, true},
+				            {#date(2026, 11, 10), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 10, true},
+				            {#date(2026, 11, 11), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 11, true},
+				            {#date(2026, 11, 12), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 12, true},
+				            {#date(2026, 11, 13), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 13, true},
+				            {#date(2026, 11, 14), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 14, true},
+				            {#date(2026, 11, 15), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 15, true},
+				            {#date(2026, 11, 16), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 16, true},
+				            {#date(2026, 11, 17), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 17, true},
+				            {#date(2026, 11, 18), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 18, true},
+				            {#date(2026, 11, 19), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 19, true},
+				            {#date(2026, 11, 20), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 20, true},
+				            {#date(2026, 11, 21), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 21, true},
+				            {#date(2026, 11, 22), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 22, true},
+				            {#date(2026, 11, 23), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 23, true},
+				            {#date(2026, 11, 24), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 24, true},
+				            {#date(2026, 11, 25), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 25, true},
+				            {#date(2026, 11, 26), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 26, true},
+				            {#date(2026, 11, 27), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 27, true},
+				            {#date(2026, 11, 28), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 28, true},
+				            {#date(2026, 11, 29), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 29, true},
+				            {#date(2026, 11, 30), 2026, 11, "November", "Nov", "2026-11", #date(2026, 11, 1), 30, true},
+				            {#date(2026, 12, 1), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 1, false},
+				            {#date(2026, 12, 2), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 2, false},
+				            {#date(2026, 12, 3), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 3, false},
+				            {#date(2026, 12, 4), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 4, false},
+				            {#date(2026, 12, 5), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 5, false},
+				            {#date(2026, 12, 6), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 6, false},
+				            {#date(2026, 12, 7), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 7, false},
+				            {#date(2026, 12, 8), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 8, false},
+				            {#date(2026, 12, 9), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 9, false},
+				            {#date(2026, 12, 10), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 10, false},
+				            {#date(2026, 12, 11), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 11, false},
+				            {#date(2026, 12, 12), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 12, false},
+				            {#date(2026, 12, 13), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 13, false},
+				            {#date(2026, 12, 14), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 14, false},
+				            {#date(2026, 12, 15), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 15, false},
+				            {#date(2026, 12, 16), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 16, false},
+				            {#date(2026, 12, 17), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 17, false},
+				            {#date(2026, 12, 18), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 18, false},
+				            {#date(2026, 12, 19), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 19, false},
+				            {#date(2026, 12, 20), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 20, false},
+				            {#date(2026, 12, 21), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 21, false},
+				            {#date(2026, 12, 22), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 22, false},
+				            {#date(2026, 12, 23), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 23, false},
+				            {#date(2026, 12, 24), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 24, false},
+				            {#date(2026, 12, 25), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 25, false},
+				            {#date(2026, 12, 26), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 26, false},
+				            {#date(2026, 12, 27), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 27, false},
+				            {#date(2026, 12, 28), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 28, false},
+				            {#date(2026, 12, 29), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 29, false},
+				            {#date(2026, 12, 30), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 30, false},
+				            {#date(2026, 12, 31), 2026, 12, "December", "Dec", "2026-12", #date(2026, 12, 1), 31, false}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

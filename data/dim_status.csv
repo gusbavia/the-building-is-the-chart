@@ -1,0 +1,5 @@
+status_key,status_label,sort_order,colour_day,colour_night
+Paid,Paid,1,#b19c72,#e6d8bd
+Due,Due this week,2,#c4831e,#e0a548
+Overdue,Overdue,3,#b23f2c,#e0614a
+Vacant,Vacant,4,#9ca1a9,#5f6574

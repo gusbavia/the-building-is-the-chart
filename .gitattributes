@@ -1,0 +1,12 @@
+* text=auto
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.pbiviz binary
+*.abf binary
+# GitHub has no DAX language: count the model and the measures as TMDL
+*.tmdl linguist-detectable=true
+*.dax linguist-language=TMDL linguist-detectable=true
+# written by tools, not by hand
+powerbi/MeridianResidences.Report/CustomVisuals/** linguist-generated=true

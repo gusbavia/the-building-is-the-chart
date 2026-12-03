@@ -1,0 +1,31 @@
+id: residences-app
+name: residences-app
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+    allowedRedirectUris:
+      - http://localhost:5173
+  data:
+    enabled: false
+  storage:
+    enabled: false
+  staticHosting:
+    enabled: true
+    assetAccess: protected
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+connectors:
+  - name: meridianresidences
+    type: fabric-semanticmodel
+    config:
+      workspaceId: <your-workspace-id>   # written by: npx rayfin connector add
+      itemId: <your-semantic-model-id>
+    auth:
+      type: delegated
+    version: "1"
+    operations:
+      - name: executeQuery

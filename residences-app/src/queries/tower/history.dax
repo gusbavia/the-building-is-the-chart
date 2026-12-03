@@ -1,0 +1,14 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER (
+        'fact_fee',
+        'fact_fee'[billing_month] >= DATE ( 2025, 12, 1 )
+            && 'fact_fee'[billing_month] <= DATE ( 2026, 11, 30 )
+    ),
+    "UnitId", 'fact_fee'[unit_id],
+    "Month", 'fact_fee'[billing_month],
+    "OutcomeKey", 'fact_fee'[outcome_key],
+    "Outcome", 'fact_fee'[outcome],
+    "DaysLate", 'fact_fee'[days_late]
+)
+ORDER BY [UnitId], [Month]

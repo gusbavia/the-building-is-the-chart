@@ -1,0 +1,24 @@
+# dependencies and builds
+node_modules/
+residences-app/dist/
+
+# secrets and machine-local state: never in git
+.env
+.env.*
+*.local
+*.pem
+*.pfx
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+residences-app/.schema/
+residences-app/rayfin/.temp/
+residences-app/rayfin/.env*
+residences-app/rayfin/.deployments.json
+
+# raw screenshots before redaction (the published copies are in docs/img/desktop-for-apps)
+docs/dev_screenshot_steps/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

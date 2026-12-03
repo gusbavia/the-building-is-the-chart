@@ -1,0 +1,68 @@
+/// The four statuses a home can have on the facade, with the colours the page uses by day and by night.
+table dim_status
+	lineageTag: fcf03eb6-b520-5ed5-86de-5af39d260354
+
+	column status_key
+		dataType: string
+		lineageTag: a010e75f-2bc1-55d7-8da0-2ed59683baa7
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_label
+		dataType: string
+		lineageTag: b2f29bf8-ae0b-5c36-b3c3-636b2a166cda
+		summarizeBy: none
+		sourceColumn: status_label
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 8ea157f8-fba6-578d-9716-14490db8652d
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Hex colour of the status on the light theme.
+	column colour_day
+		dataType: string
+		lineageTag: 74b42416-84fd-5b04-a1d3-a192e132d40a
+		summarizeBy: none
+		sourceColumn: colour_day
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Hex colour of the status on the dark (night) theme.
+	column colour_night
+		dataType: string
+		lineageTag: 37ac3a96-5da6-56b0-a672-6b0d86192622
+		summarizeBy: none
+		sourceColumn: colour_night
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_status = m
+		mode: import
+		source =
+				let
+				    // Fictional rows, generated from seed 1630 by scripts/export-data.mjs (same data as /data/dim_status.csv)
+				    Source = #table(
+				        type table [status_key = Text.Type, status_label = Text.Type, sort_order = Int64.Type, colour_day = Text.Type, colour_night = Text.Type],
+				        {
+				            {"Paid", "Paid", 1, "#b19c72", "#e6d8bd"},
+				            {"Due", "Due this week", 2, "#c4831e", "#e0a548"},
+				            {"Overdue", "Overdue", 3, "#b23f2c", "#e0614a"},
+				            {"Vacant", "Vacant", 4, "#9ca1a9", "#5f6574"}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation

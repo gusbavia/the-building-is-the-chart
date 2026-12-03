@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meridian Residences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* One 16:9 stage in container units: every size is N design px at 1600 wide (N * --u). */
+:root{
+  --u: calc(100cqw / 1600);
+  --bg:#f3f0e9; --panel:#fbfaf6; --panel-2:#f6f3ec; --ink:#191b20; --ink-2:#3b3d43; --muted:#6c6b66; --faint:rgba(25,27,32,.4);
+  --hair:rgba(25,27,32,.15); --hair-2:rgba(25,27,32,.08);
+  --accent:#8a6a32; --accent-soft:rgba(138,106,50,.12);
+  --paid:#b19c72; --due:#c4831e; --over:#b23f2c; --vac:#9ca1a9;
+  --scrim:rgba(243,240,233,.82); --board:#fbfaf6;
+  --f-serif:'Instrument Serif','Iowan Old Style',Georgia,serif;
+  --f-sans:'Hanken Grotesk','Helvetica Neue',Arial,system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1018; --panel:#111621; --panel-2:#151b27; --ink:#ece6da; --ink-2:#cfc9bd; --muted:#8f8e88; --faint:rgba(236,230,218,.4);
+  --hair:rgba(236,230,218,.15); --hair-2:rgba(236,230,218,.07);
+  --accent:#c9a66b; --accent-soft:rgba(201,166,107,.14);
+  --paid:#e6d8bd; --due:#e0a548; --over:#e0614a; --vac:#5f6574;
+  --scrim:rgba(9,12,19,.78); --board:#e9e4d8;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c1018; --panel:#111621; --panel-2:#151b27; --ink:#ece6da; --ink-2:#cfc9bd; --muted:#8f8e88; --faint:rgba(236,230,218,.4);
+  --hair:rgba(236,230,218,.15); --hair-2:rgba(236,230,218,.07);
+  --accent:#c9a66b; --accent-soft:rgba(201,166,107,.14);
+  --paid:#e6d8bd; --due:#e0a548; --over:#e0614a; --vac:#5f6574;
+  --scrim:rgba(9,12,19,.78); --board:#e9e4d8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-sans);display:grid;place-items:center;overflow:hidden;min-height:100dvh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sc{font-family:var(--f-sans);font-weight:600;font-size:calc(10.5*var(--u));letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.serif{font-family:var(--f-serif);font-weight:400}
+
+.stage{position:relative;width:min(100vw, calc(100dvh * 16 / 9));aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:var(--bg)}
+
+/* ------------------------------------------------ plates (one per view, the image carries no data) */
+.view{position:absolute;inset:0;display:none;will-change:transform,opacity}
+.view.on,.view.leaving{display:block}
+.scene{position:absolute;inset:0}
+.sc-in{position:absolute;inset:0}
+.plate{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v-tower .plate{background-image:url("../public/art/tower-day.webp")}
+.v-section .plate{background-image:url("../public/art/section-studio.webp")}
+.v-ledger .plate{background-image:url("../public/art/ledger-paper.webp")}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  .v-tower .plate{background-image:url("../public/art/tower-night.webp")}
+  .v-section .plate{background-image:url("../public/art/section-night.webp")}
+  .v-ledger .plate{background-image:url("../public/art/ledger-night.webp")}
+}}
+:root[data-theme="dark"] .v-tower .plate{background-image:url("../public/art/tower-night.webp")}
+:root[data-theme="dark"] .v-section .plate{background-image:url("../public/art/section-night.webp")}
+:root[data-theme="dark"] .v-ledger .plate{background-image:url("../public/art/ledger-night.webp")}
+.scrim{position:absolute;left:0;right:0;top:0;height:calc(150*var(--u));background:linear-gradient(var(--scrim),transparent);pointer-events:none}
+.v-floor,.v-unit{background:var(--bg)}
+
+/* ------------------------------------------------ chrome */
+.top{position:absolute;left:0;right:0;top:0;height:calc(84*var(--u));z-index:20;pointer-events:none}
+.top > *{pointer-events:auto}
+.brand{position:absolute;left:calc(32*var(--u));top:calc(20*var(--u))}
+.brand .wm{margin:0;font-family:var(--f-serif);font-weight:400;font-size:calc(27*var(--u));line-height:1;letter-spacing:.005em}
+.brand .sc{margin-top:calc(8*var(--u))}
+.crumbs{position:absolute;left:calc(330*var(--u));top:calc(27*var(--u));display:flex;align-items:center;gap:calc(8*var(--u));font-size:calc(13*var(--u));color:var(--muted);white-space:nowrap}
+.crumbs a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid transparent}
+.crumbs a:hover{border-bottom-color:var(--faint)}
+.crumbs [aria-current]{color:var(--ink)}
+.crumbs .sep{opacity:.6}
+.switch{position:absolute;right:calc(398*var(--u));top:calc(20*var(--u));display:flex;border:1px solid var(--hair);background:var(--panel)}
+.switch button{border:0;background:none;padding:calc(8*var(--u)) calc(14*var(--u));font-size:calc(12.5*var(--u));font-weight:500;color:var(--muted);letter-spacing:.02em}
+.switch button + button{border-left:1px solid var(--hair)}
+.switch button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 calc(-2*var(--u)) 0 var(--accent)}
+.tools{position:absolute;right:calc(32*var(--u));top:calc(20*var(--u));display:flex;gap:calc(6*var(--u))}
+.tools button{display:inline-flex;align-items:center;gap:calc(6*var(--u));height:calc(33*var(--u));padding:0 calc(12*var(--u));border:1px solid var(--hair);background:var(--panel);font-size:calc(12.5*var(--u));font-weight:500;color:var(--ink-2)}
+.tools button:hover{border-color:var(--faint)}
+.tools button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.tools svg{width:calc(14*var(--u));height:calc(14*var(--u))}
+.tools .ic{width:calc(33*var(--u));padding:0;justify-content:center}
+
+/* bottom bar: the legend is the status filter */
+.bar{position:absolute;left:0;right:0;bottom:0;height:calc(46*var(--u));z-index:20;display:flex;align-items:center;gap:calc(18*var(--u));padding:0 calc(32*var(--u));background:var(--panel);border-top:1px solid var(--hair);font-size:calc(12*var(--u));color:var(--ink-2)}
+.bar .sc{font-size:calc(10*var(--u))}
+.chips{display:flex;gap:calc(4*var(--u))}
+.chip{display:inline-flex;align-items:center;gap:calc(7*var(--u));border:1px solid var(--hair);background:none;padding:calc(5*var(--u)) calc(10*var(--u));font-size:calc(12*var(--u));color:var(--ink-2);white-space:nowrap}
+.chip[aria-pressed="false"]{color:var(--muted);border-style:dashed}
+.chip[aria-pressed="false"] .dot{opacity:.35}
+.chip b{font-weight:600;color:var(--ink)}
+.bar label{display:inline-flex;align-items:center;gap:calc(6*var(--u));white-space:nowrap}
+.bar select{border:1px solid var(--hair);background:var(--panel);padding:calc(3*var(--u)) calc(4*var(--u));font-size:calc(12*var(--u))}
+.bar .count{color:var(--muted);white-space:nowrap}
+.bar .reset{border:0;background:none;color:var(--accent);font-size:calc(12*var(--u));padding:0;text-decoration:underline;text-underline-offset:.2em}
+.bar .foot{margin-left:auto;color:var(--muted);white-space:nowrap}
+
+/* status marks: identity is shape + word, colour is a second channel */
+.dot{display:inline-block;width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;flex:none;background:var(--paid)}
+.dot.s-Due{background:linear-gradient(90deg,var(--due) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--due)}
+.dot.s-Overdue{background:var(--over);box-shadow:0 0 0 calc(2*var(--u)) var(--bg),0 0 0 calc(3*var(--u)) var(--over)}
+.dot.s-Vacant{background:transparent;box-shadow:inset 0 0 0 1.5px var(--vac)}
+.st{display:inline-flex;align-items:center;gap:calc(7*var(--u));white-space:nowrap}
+
+/* panels: solid, hairline, report-like */
+.panel{position:absolute;background:var(--panel);border:1px solid var(--hair);z-index:5}
+.p-left{left:calc(32*var(--u));top:calc(96*var(--u));width:calc(392*var(--u));padding:calc(22*var(--u)) calc(24*var(--u)) calc(20*var(--u))}
+.p-right{right:calc(32*var(--u));top:calc(96*var(--u));width:calc(372*var(--u));padding:calc(18*var(--u)) calc(20*var(--u)) calc(14*var(--u))}
+.ex{display:flex;justify-content:space-between;gap:calc(10*var(--u))}
+.hl{margin:calc(12*var(--u)) 0 0;font-family:var(--f-serif);font-weight:400;font-size:calc(35*var(--u));line-height:1.04;letter-spacing:-.005em}
+.lead{margin:calc(12*var(--u)) 0 0;font-size:calc(13.5*var(--u));line-height:1.5;color:var(--ink-2)}
+.kv{margin:calc(16*var(--u)) 0 0;border-top:1px solid var(--ink-2);display:grid;grid-template-columns:1fr auto}
+.kv > div{display:contents}
+.kv dt,.kv dd{margin:0;padding:calc(7*var(--u)) 0;border-bottom:1px solid var(--hair-2);font-size:calc(13*var(--u))}
+.kv dt{color:var(--ink-2)}
+.kv dt small{display:block;color:var(--muted);font-size:calc(11*var(--u));margin-top:calc(1*var(--u))}
+.kv dd{text-align:right;font-weight:500;white-space:nowrap}
+.kv dd small{display:block;font-weight:400;color:var(--muted);font-size:calc(11*var(--u))}
+.kv dd .in{font-weight:400;color:var(--muted);font-size:calc(11.5*var(--u));margin-right:calc(10*var(--u))}
+.kv .big{font-family:var(--f-serif);font-weight:400;font-size:calc(24*var(--u));line-height:1}
+.take{margin-top:calc(16*var(--u));padding:calc(12*var(--u)) calc(14*var(--u));background:var(--panel-2);border-left:2px solid var(--accent)}
+.take ol{margin:calc(8*var(--u)) 0 0;padding-left:calc(16*var(--u));font-size:calc(12.5*var(--u));line-height:1.45;color:var(--ink-2);display:grid;gap:calc(5*var(--u))}
+.cap{position:absolute;z-index:5;font-size:calc(11.5*var(--u));line-height:1.45;color:var(--ink-2);max-width:calc(420*var(--u))}
+.cap i{font-family:var(--f-serif);font-size:calc(14*var(--u));font-style:italic;color:var(--ink)}
+.cap .src{display:block;color:var(--muted)}
+.v-tower .cap,.v-section .cap{right:calc(32*var(--u));bottom:calc(60*var(--u));width:calc(372*var(--u));max-width:none}
+.v-tower .cap,.v-section .cap,.v-ledger .cap{padding:calc(8*var(--u)) calc(10*var(--u));background:var(--panel);border:1px solid var(--hair)}
+
+/* floor register (tower) and floor list (section) */
+.reg-h{display:grid;grid-template-columns:calc(34*var(--u)) calc(118*var(--u)) 1fr calc(52*var(--u));gap:calc(8*var(--u));padding:calc(10*var(--u)) 0 calc(6*var(--u));border-bottom:1px solid var(--ink-2)}
+.reg-h span:last-child,.reg-h span:nth-child(3){text-align:right}
+.reg{display:grid}
+.row{display:grid;grid-template-columns:calc(34*var(--u)) calc(118*var(--u)) 1fr calc(52*var(--u));gap:calc(8*var(--u));align-items:center;height:calc(20.6*var(--u));border-bottom:1px solid var(--hair-2);font-size:calc(12*var(--u));cursor:pointer;padding:0;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;color:var(--ink-2)}
+.row:hover,.row.hot{background:var(--accent-soft)}
+.row .fl{font-weight:600;color:var(--ink)}
+.row .dots{display:flex;gap:calc(9*var(--u));padding-left:calc(2*var(--u))}
+.row .dots .dot{width:calc(10*var(--u));height:calc(10*var(--u))}
+.row .dots .dot.hl2{outline:1.5px solid var(--accent);outline-offset:calc(2*var(--u))}
+.row .dots .dot.off{opacity:.18}
+.row .op{text-align:right;color:var(--muted);white-space:nowrap;font-size:calc(11.5*var(--u))}
+.row .op b{color:var(--over);font-weight:600}
+.row .pc{text-align:right}
+.row .pent{font-size:calc(9*var(--u));color:var(--accent);letter-spacing:.08em;margin-left:calc(3*var(--u))}
+
+/* section */
+.v-section .p-left{width:calc(384*var(--u))}
+.age{margin-top:calc(14*var(--u))}
+.age .barh{display:flex;height:calc(12*var(--u));margin:calc(8*var(--u)) 0 calc(10*var(--u));background:var(--hair-2)}
+.age .barh i{display:block;height:100%}
+.age table{width:100%;border-collapse:collapse;font-size:calc(12.5*var(--u))}
+.age th{font-weight:600;font-size:calc(10*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;padding:calc(5*var(--u)) 0;border-bottom:1px solid var(--ink-2)}
+.age th:first-child,.age td:first-child{text-align:left}
+.age td{text-align:right;padding:calc(6*var(--u)) 0;border-bottom:1px solid var(--hair-2)}
+.age tr.tot td{font-weight:600;border-bottom:0;border-top:1px solid var(--ink-2)}
+.sw{display:inline-block;width:calc(8*var(--u));height:calc(8*var(--u));margin-right:calc(7*var(--u))}
+.drawer-clip{position:absolute;inset:0;z-index:3;pointer-events:none}
+.drawer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;display:block;will-change:transform}
+
+/* ledger */
+.v-ledger .p-ledger{left:calc(812*var(--u));right:calc(32*var(--u));top:calc(96*var(--u));bottom:calc(60*var(--u));padding:calc(20*var(--u)) calc(24*var(--u)) 0;display:flex;flex-direction:column}
+.p-ledger .top2{display:grid;grid-template-columns:1fr calc(300*var(--u));gap:calc(24*var(--u));align-items:end}
+.p-ledger .hl{font-size:calc(34*var(--u))}
+.tabs{display:flex;gap:0;margin-top:calc(16*var(--u));border-bottom:1px solid var(--ink-2);align-items:end}
+.tabs button{border:0;background:none;padding:calc(7*var(--u)) calc(12*var(--u));font-size:calc(12.5*var(--u));color:var(--muted);font-weight:500}
+.tabs button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 calc(-2*var(--u)) 0 var(--accent)}
+.tabs label{margin-left:auto;font-size:calc(12*var(--u));color:var(--muted);padding-bottom:calc(5*var(--u))}
+.tabs select{border:1px solid var(--hair);background:var(--panel);font-size:calc(12*var(--u))}
+.lt-wrap{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hair) transparent}
+table.lt{width:100%;border-collapse:collapse;font-size:calc(12.5*var(--u))}
+.lt th{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:calc(10*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:calc(8*var(--u)) calc(6*var(--u));border-bottom:1px solid var(--hair)}
+.lt td{padding:calc(7*var(--u)) calc(6*var(--u));border-bottom:1px solid var(--hair-2);white-space:nowrap}
+.lt .num{text-align:right}
+.lt tfoot td{font-weight:600;border-top:1px solid var(--ink-2);border-bottom:0;padding-top:calc(9*var(--u))}
+.lt tbody tr{cursor:pointer}
+.lt tbody tr:hover,.lt tbody tr.hot{background:var(--accent-soft)}
+.lt .nm{font-family:var(--f-serif);font-size:calc(15*var(--u))}
+.v-ledger .cap{left:calc(152*var(--u));bottom:calc(60*var(--u));max-width:calc(560*var(--u))}
+
+/* floor */
+.v-floor .fside{position:absolute;left:calc(32*var(--u));top:calc(100*var(--u));width:calc(238*var(--u))}
+.fside .num{font-family:var(--f-serif);font-size:calc(120*var(--u));line-height:.9;margin:calc(10*var(--u)) 0 0}
+.fside .kv{margin-top:calc(18*var(--u))}
+.fnav{display:flex;gap:calc(6*var(--u));margin-top:calc(16*var(--u))}
+.fnav button{flex:1;border:1px solid var(--hair);background:var(--panel);padding:calc(8*var(--u)) 0;font-size:calc(12.5*var(--u));font-weight:500}
+.fnav button:disabled{opacity:.35;cursor:default}
+.mini{display:grid;grid-template-columns:repeat(28,1fr);gap:calc(2*var(--u));margin-top:calc(16*var(--u))}
+.mini button{height:calc(26*var(--u));border:0;padding:0;background:var(--hair);position:relative}
+.mini button.has-o{background:color-mix(in srgb,var(--over) 55%,var(--hair))}
+.mini button[aria-current="true"]{background:var(--accent)}
+.plan{position:absolute;left:calc(300*var(--u));top:calc(100*var(--u));width:calc(1268*var(--u));height:calc(543*var(--u));border:1px solid var(--hair);background:var(--board)}
+.plan svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plan .poly{fill-opacity:.34;mix-blend-mode:multiply;stroke:transparent;stroke-width:10;cursor:pointer;transition:fill-opacity .25s}
+.plan .poly:hover,.plan .poly.hot{fill-opacity:.5;stroke:var(--accent);stroke-width:14}
+.plan .poly.off{fill-opacity:.05}
+.plan .tag{font-family:var(--f-sans);font-weight:600;font-size:64px;fill:#1b1c20;letter-spacing:.06em;pointer-events:none}
+.plan .tag2{font-family:var(--f-sans);font-weight:500;font-size:46px;fill:#55534d;pointer-events:none}
+.leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.leaders path{fill:none;stroke:var(--faint);stroke-width:1;vector-effect:non-scaling-stroke}
+.leaders circle{fill:var(--accent)}
+.cards{position:absolute;left:calc(300*var(--u));top:calc(676*var(--u));width:calc(1268*var(--u));display:grid;grid-template-columns:repeat(6,1fr);gap:calc(10*var(--u))}
+.card{border:1px solid var(--hair);background:var(--panel);padding:calc(10*var(--u)) calc(12*var(--u)) calc(11*var(--u));text-align:left;display:grid;gap:calc(4*var(--u));font-size:calc(12*var(--u));color:var(--ink-2);min-width:0}
+.card:hover,.card.hot{border-color:var(--accent)}
+.card .id{display:flex;justify-content:space-between;color:var(--muted);font-size:calc(11*var(--u));letter-spacing:.06em}
+.card .who{font-family:var(--f-serif);font-size:calc(18*var(--u));line-height:1.1;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ln{display:flex;justify-content:space-between;gap:calc(6*var(--u))}
+.card .ln span:last-child{color:var(--ink);font-weight:500}
+
+/* unit dossier */
+.dfig{position:absolute;left:calc(32*var(--u));top:calc(100*var(--u));width:calc(770*var(--u));height:calc(424*var(--u));margin:0;overflow:hidden;border:1px solid var(--hair);background:var(--panel-2)}
+.dfig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dfig figcaption{position:absolute;left:0;right:0;bottom:0;padding:calc(8*var(--u)) calc(12*var(--u));background:var(--panel);border-top:1px solid var(--hair);font-size:calc(11.5*var(--u));color:var(--ink-2);display:flex;justify-content:space-between}
+.hist{position:absolute;left:calc(32*var(--u));top:calc(546*var(--u));width:calc(770*var(--u))}
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:calc(4*var(--u));margin-top:calc(9*var(--u))}
+.cell{height:calc(30*var(--u));border:1px solid var(--hair);display:grid;place-items:center;font-size:calc(10.5*var(--u));color:var(--ink-2);background:var(--panel)}
+.cell.ontime{background:color-mix(in srgb,var(--paid) 38%,var(--panel));border-color:transparent}
+.cell.late{background:color-mix(in srgb,var(--due) 30%,var(--panel));border-color:var(--due)}
+.cell.unpaid{background:color-mix(in srgb,var(--over) 22%,var(--panel));border:1.5px solid var(--over);color:var(--over);font-weight:600}
+.cell.due{border:1.5px dashed var(--due)}
+.cell.none{background:none;border-style:dotted}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:calc(4*var(--u));margin-top:calc(5*var(--u));font-size:calc(10.5*var(--u));color:var(--muted);text-align:center}
+.keyrow{display:flex;gap:calc(14*var(--u));margin-top:calc(8*var(--u));font-size:calc(11*var(--u));color:var(--muted)}
+.keyrow span{display:inline-flex;align-items:center;gap:calc(5*var(--u))}
+.keyrow i{display:inline-block;width:calc(12*var(--u));height:calc(9*var(--u));border:1px solid var(--hair)}
+.rem{position:absolute;left:calc(32*var(--u));top:calc(690*var(--u));width:calc(770*var(--u))}
+.rem ol{list-style:none;margin:calc(8*var(--u)) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(6*var(--u)) calc(14*var(--u))}
+.rem li{border-top:1px solid var(--hair);padding-top:calc(6*var(--u));font-size:calc(12*var(--u));color:var(--ink-2)}
+.rem li b{display:block;font-weight:600;color:var(--ink);font-size:calc(12*var(--u))}
+.rem li.new{border-top:2px solid var(--accent)}
+.rem .none{font-size:calc(12.5*var(--u));color:var(--muted);margin-top:calc(8*var(--u))}
+.dside{position:absolute;left:calc(842*var(--u));top:calc(100*var(--u));width:calc(726*var(--u))}
+.dside .who{margin:calc(8*var(--u)) 0 0;font-family:var(--f-serif);font-weight:400;font-size:calc(50*var(--u));line-height:1}
+.dside .sub{margin-top:calc(8*var(--u));font-size:calc(13.5*var(--u));color:var(--ink-2)}
+.dgrid{display:grid;grid-template-columns:1fr calc(300*var(--u));gap:calc(28*var(--u));margin-top:calc(18*var(--u))}
+.stat{border-top:1px solid var(--ink-2);padding-top:calc(10*var(--u))}
+.stat .big{font-family:var(--f-serif);font-size:calc(40*var(--u));line-height:1;margin-top:calc(8*var(--u))}
+.stat .st{display:flex;font-size:calc(14*var(--u));font-weight:500;margin-top:calc(8*var(--u))}
+.acts{display:flex;gap:calc(8*var(--u));margin-top:calc(16*var(--u))}
+.acts button{border:1px solid var(--ink-2);background:var(--ink);color:var(--bg);padding:calc(10*var(--u)) calc(16*var(--u));font-size:calc(13*var(--u));font-weight:500}
+.acts button.sec{background:none;color:var(--ink)}
+.acts button:disabled{opacity:.35;cursor:default}
+.loc{margin-top:calc(14*var(--u));border:1px solid var(--hair);background:var(--panel-2);position:relative}
+.loc canvas{display:block;width:100%;height:calc(196*var(--u))}
+.loc figcaption{padding:calc(6*var(--u)) calc(10*var(--u));font-size:calc(11*var(--u));color:var(--muted);border-top:1px solid var(--hair);background:var(--panel)}
+.unav{display:flex;gap:calc(6*var(--u));margin-top:calc(10*var(--u))}
+.unav button{flex:1;border:1px solid var(--hair);background:var(--panel);padding:calc(7*var(--u)) 0;font-size:calc(12*var(--u))}
+
+/* collections desk: closed by default, opened with Ask */
+.desk{position:absolute;right:calc(32*var(--u));top:calc(96*var(--u));bottom:calc(60*var(--u));width:calc(380*var(--u));z-index:30;background:var(--panel);border:1px solid var(--ink-2);display:none;flex-direction:column;padding:calc(18*var(--u)) calc(20*var(--u)) calc(16*var(--u))}
+.desk.open{display:flex}
+.desk .dh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink-2);padding-bottom:calc(10*var(--u))}
+.desk .dh b{font-family:var(--f-serif);font-weight:400;font-size:calc(24*var(--u))}
+.desk .x{border:0;background:none;font-size:calc(12*var(--u));color:var(--muted);text-decoration:underline;text-underline-offset:.2em}
+.msgs{flex:1;min-height:0;overflow:auto;padding:calc(12*var(--u)) calc(2*var(--u)) 0;display:grid;align-content:start;gap:calc(12*var(--u));scrollbar-width:thin}
+.msg{font-size:calc(13.5*var(--u));line-height:1.5}
+.msg.user{color:var(--muted);font-style:italic;font-family:var(--f-serif);font-size:calc(16*var(--u))}
+.msg.bot{color:var(--ink-2);border-left:2px solid var(--accent);padding-left:calc(10*var(--u))}
+.ref{border:0;background:none;padding:0;font:inherit;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:.2em}
+.ref:hover,.ref.on{text-decoration-color:var(--accent)}
+.sugg{display:flex;flex-wrap:wrap;gap:calc(5*var(--u));margin:calc(10*var(--u)) 0}
+.sugg button{border:1px solid var(--hair);background:none;padding:calc(5*var(--u)) calc(9*var(--u));font-size:calc(12*var(--u));color:var(--ink-2)}
+.ask{display:flex;border:1px solid var(--faint);height:calc(38*var(--u))}
+.ask input{flex:1;min-width:0;border:0;background:none;padding:0 calc(10*var(--u));font-size:calc(13*var(--u));outline:none}
+.ask button{border:0;border-left:1px solid var(--hair);background:none;padding:0 calc(12*var(--u));font-size:calc(12*var(--u));font-weight:600}
+
+/* tooltip, toast, notes, dialog */
+#tip{position:fixed;z-index:60;pointer-events:none;display:none;background:var(--panel);color:var(--ink);border:1px solid var(--ink-2);padding:8px 10px;font:400 12px/1.4 var(--f-sans);max-width:260px;font-variant-numeric:tabular-nums}
+#tip b{font-family:var(--f-serif);font-weight:400;font-size:16px;display:block}
+#tip .m{color:var(--muted)}
+.toast{position:absolute;left:50%;bottom:calc(62*var(--u));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:calc(10*var(--u)) calc(14*var(--u));font-size:calc(13*var(--u));display:none;gap:calc(14*var(--u));align-items:center;white-space:nowrap}
+.toast.on{display:flex}
+.toast button{border:0;background:none;color:var(--bg);text-decoration:underline;text-underline-offset:.2em;font-weight:600;padding:0}
+.ntag{display:none;position:absolute;z-index:45;pointer-events:none;font:400 calc(11*var(--u))/1.4 var(--f-sans);color:var(--ink);background:var(--panel);border:1px dashed var(--accent);padding:calc(6*var(--u)) calc(9*var(--u));max-width:calc(300*var(--u))}
+.ntag b{font-weight:600}
+.stage.notes .ntag.on{display:block}
+dialog.tbl{border:1px solid var(--ink-2);background:var(--panel);color:var(--ink);padding:0;width:min(1180px,94vw);max-height:90dvh}
+dialog.tbl::backdrop{background:rgba(0,0,0,.4)}
+.tbl .th{display:flex;align-items:baseline;gap:14px;padding:18px 20px 12px;border-bottom:1px solid var(--hair)}
+.tbl .th b{font-family:var(--f-serif);font-weight:400;font-size:24px}
+.tbl .th span{font-size:12px;color:var(--muted);flex:1}
+.tbl .th button{border:1px solid var(--hair);background:none;padding:6px 12px;font-size:12px}
+.tbl .wrap{overflow:auto;max-height:72dvh;padding:0 20px}
+.tbl table{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 6px;border-bottom:1px solid var(--ink-2);white-space:nowrap}
+.tbl th button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit}
+.tbl td{padding:6px;border-bottom:1px solid var(--hair-2);white-space:nowrap}
+.tbl .num{text-align:right}
+.tbl .fn{margin:0;padding:12px 20px 16px;font-size:11.5px;color:var(--muted)}
+
+@media (prefers-reduced-motion: reduce){ .plan .poly{transition:none} }
+
+/* narrow screens: one column, no horizontal overflow */
+@media (max-width: 820px){
+  :root{--u:1px}
+  html,body{height:auto}
+  body{display:block;overflow-x:hidden;overflow-y:auto}
+  .stage{width:100%;aspect-ratio:auto;container-type:normal;overflow:visible;display:flex;flex-direction:column;padding:0 0 24px}
+  .top{position:relative;height:auto;display:flex;flex-wrap:wrap;gap:12px;padding:18px 16px 8px;pointer-events:auto}
+  .brand,.crumbs,.switch,.tools{position:static}
+  .brand{width:100%}
+  .crumbs{width:100%;flex-wrap:wrap;white-space:normal}
+  .switch{order:3}
+  .tools{order:4;flex-wrap:wrap}
+  .bar{position:relative;order:5;height:auto;flex-wrap:wrap;padding:12px 16px;gap:10px 14px}
+  .bar .foot{margin-left:0;white-space:normal}
+  .chips{flex-wrap:wrap}
+  .view{position:relative;inset:auto;order:2}
+  .view.leaving{display:none}
+  .scene{position:relative;height:440px;overflow:hidden}
+  .scene .sc-in{position:absolute;inset:auto;top:0;height:100%;width:782px;left:calc(50% - var(--fx,.5) * 782px)}
+  .scrim{display:none}
+  .panel,.cap,.p-left,.p-right,.v-ledger .p-ledger{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;margin:12px 16px 0}
+  .v-ledger .p-ledger{height:auto;padding-bottom:12px}
+  .lt-wrap{max-height:420px}
+  .p-ledger .top2{grid-template-columns:1fr}
+  .tabs{flex-wrap:wrap}
+  .lt .hide-s{display:none}
+  .v-floor .fside,.plan,.cards,.dfig,.hist,.rem,.dside{position:relative;left:auto;top:auto;width:auto;margin:12px 16px 0}
+  .plan{height:auto;aspect-ratio:4860/2080}
+  .leaders{display:none}
+  .cards{grid-template-columns:1fr 1fr}
+  .dfig{height:auto;aspect-ratio:16/9}
+  .dgrid{grid-template-columns:1fr}
+  .rem ol{grid-template-columns:1fr 1fr}
+  .desk{position:relative;right:auto;top:auto;bottom:auto;width:auto;height:520px;margin:12px 16px 0;order:1}
+  .toast{position:fixed;bottom:16px}
+  .ntag{display:none !important}
+  .reg-h,.row{grid-template-columns:30px 118px 1fr 48px}
+  .card .who{white-space:normal}
+  .v-tower .cap,.v-section .cap,.v-ledger .cap{right:auto;bottom:auto;left:auto;width:auto;max-width:none}
+  .v-unit.on{display:flex;flex-direction:column}
+  .v-unit .dside{order:-1}
+}
+
+/* ---------- custom dropdowns (native select hidden, menu in the page's own style) ---------- */
+.dd-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+.dd-btn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dd-btn:disabled{opacity:.5;cursor:default}
+.dd-v{display:grid;min-width:0}
+.dd-v>span{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-v>span:not(.cur){visibility:hidden}
+.dd-chev{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.dd-btn[aria-expanded="true"] .dd-chev{transform:rotate(180deg)}
+.dd-menu{position:fixed;left:0;top:0;z-index:1000;max-width:min(440px,calc(100vw - 16px));max-height:min(340px,60vh);overflow:auto;overscroll-behavior:contain;padding:var(--dd-pad,6px);border-radius:var(--dd-r,16px);background:var(--dd-bg,rgba(255,255,255,.96));border:1px solid var(--dd-stroke,rgba(0,0,0,.06));box-shadow:var(--dd-sh,0 26px 52px -18px rgba(20,25,40,.32),0 2px 6px rgba(20,25,40,.06));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);color:var(--dd-ink,#16181d);font-size:var(--dd-fs,13px);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.97);transform-origin:50% 0;pointer-events:none;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s linear .22s;scrollbar-width:thin}
+.dd-menu.up{transform:translateY(6px) scale(.97);transform-origin:50% 100%}
+.dd-menu.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.dd-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--dd-row,36px);padding:0 10px 0 12px;border:0;background:none;border-radius:var(--dd-ro,10px);font:inherit;font-size:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .12s,color .12s}
+.dd-opt+.dd-opt{margin-top:2px}
+.dd-opt .dd-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-opt.act{background:var(--dd-hover,rgba(20,25,40,.06))}
+.dd-opt[aria-selected="true"]{font-weight:600;color:var(--dd-on-ink,inherit);background:var(--dd-on,transparent)}
+.dd-opt[aria-selected="true"].act{background:var(--dd-on-act,var(--dd-hover,rgba(20,25,40,.06)))}
+.dd-ck{width:15px;height:15px;flex:none;fill:none;stroke:var(--dd-accent,currentColor);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.dd-opt[aria-selected="true"] .dd-ck{opacity:1;transform:none}
+.dd-opt:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){.dd-menu,.dd-menu.on,.dd-chev,.dd-ck{transition:none}}
+
+:root{--dd-bg:var(--panel);--dd-stroke:var(--hair);--dd-hover:var(--panel-2);--dd-accent:var(--accent);--dd-r:3px;--dd-ro:2px;--dd-row:30px;--dd-pad:4px;--dd-ink:var(--ink);--dd-fs:12.5px;--dd-sh:0 18px 40px -16px rgba(25,27,32,.28),0 1px 3px rgba(25,27,32,.06)}
+.dd-menu{font-family:var(--f-sans);font-variant-numeric:tabular-nums}
+.bar .dd-btn,.tabs .dd-btn{border:1px solid var(--hair);background:var(--panel);padding:calc(3*var(--u)) calc(6*var(--u)) calc(3*var(--u)) calc(7*var(--u));gap:calc(7*var(--u));font-size:calc(12*var(--u));color:var(--ink)}
+.bar .dd-btn:hover,.tabs .dd-btn:hover,.bar .dd-btn[aria-expanded="true"],.tabs .dd-btn[aria-expanded="true"]{border-color:var(--accent)}
+.bar .dd-chev,.tabs .dd-chev{width:calc(10*var(--u));height:calc(10*var(--u))}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Meridian Residences, Tower A, units control">
+
+  <header class="top">
+    <div class="brand"><h1 class="wm">Meridian Residences</h1><div class="sc">Tower A · Units control · 5 Nov 2026</div></div>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <div class="switch" role="group" aria-label="View">
+      <button type="button" data-go="tower" aria-pressed="true">Tower</button>
+      <button type="button" data-go="section" aria-pressed="false">Section</button>
+      <button type="button" data-go="ledger" aria-pressed="false">Ledger</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="btnTable" title="Full unit register"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11"/><path d="M1.5 6.5h13M1.5 10h13M6 6.5v7"/></svg>Table</button>
+      <button type="button" id="btnAsk" aria-pressed="false" aria-controls="desk" title="Open the Collections desk">Ask</button>
+      <button type="button" id="btnNotes" aria-pressed="false" title="Show how each part is built">Build notes</button>
+      <button type="button" id="btnTheme" class="ic" title="Day or night" aria-label="Switch day or night"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <!-- 1 · TOWER -->
+  <section class="view v-tower" data-view="tower" aria-label="Tower view">
+    <div class="scene" id="tScene"><div class="sc-in" style="--fx:.5">
+      <div class="plate" role="img" aria-label="Tower A photographed at dusk, south elevation, 28 floors above a landscaped podium."></div>
+      <canvas id="tCv" aria-hidden="true"></canvas>
+    </div></div>
+    <div class="scrim"></div>
+    <aside class="panel p-left" id="tLeft"></aside>
+    <aside class="panel p-right" aria-label="Floor register"><div class="ex"><span class="sc">Floor register</span><span class="sc">Nov fees</span></div>
+      <div class="reg-h sc"><span>Fl.</span><span>Homes A to F</span><span>Open</span><span>Coll.</span></div>
+      <div class="reg" id="tReg"></div>
+    </aside>
+    <p class="cap"><i>Exhibit 1.</i> Tower A, south face. Each window is one home, lit by its November fee status. <span class="src">Source: collections ledger, 5 Nov 2026</span></p>
+  </section>
+
+  <!-- 2 · SECTION -->
+  <section class="view v-section" data-view="section" aria-label="Section view">
+    <div class="scene" id="sScene"><div class="sc-in" style="--fx:.5">
+      <div class="plate" role="img" aria-label="A cutaway model of Tower A, every apartment visible, six per floor."></div>
+      <canvas id="sCv" aria-hidden="true"></canvas>
+      <div class="drawer-clip" id="drawerClip"><canvas class="drawer" id="drawer" aria-hidden="true"></canvas></div>
+    </div></div>
+    <div class="scrim"></div>
+    <aside class="panel p-left" id="sLeft"></aside>
+    <aside class="panel p-right" aria-label="Floors"><div class="ex"><span class="sc">Floors</span><span class="sc">Arrears</span></div>
+      <div class="reg-h sc"><span>Fl.</span><span>Homes A to F</span><span>Open</span><span>USD</span></div>
+      <div class="reg" id="sReg"></div>
+    </aside>
+    <p class="cap"><i>Exhibit 2.</i> The tower in section. Overdue homes are washed coral; click a floor to pull it out. <span class="src">Source: collections ledger, 5 Nov 2026</span></p>
+  </section>
+
+  <!-- 3 · LEDGER -->
+  <section class="view v-ledger" data-view="ledger" aria-label="Ledger view">
+    <div class="scene" id="lScene"><div class="sc-in" style="--fx:.27">
+      <div class="plate" role="img" aria-label="Flat elevation of Tower A at night; the window grid is the ledger."></div>
+      <canvas id="lCv" aria-hidden="true"></canvas>
+    </div></div>
+    <div class="scrim"></div>
+    <aside class="panel p-ledger" id="lPanel" aria-label="Arrears ledger">
+      <div class="top2">
+        <div><div class="sc">Exhibit 3 · Arrears ledger</div><h2 class="hl" id="lHl"></h2></div>
+        <div class="age" id="lAge"></div>
+      </div>
+      <div class="tabs" role="group" aria-label="Show">
+        <button type="button" data-lt="Overdue" aria-pressed="true"></button>
+        <button type="button" data-lt="Due" aria-pressed="false"></button>
+        <button type="button" data-lt="Vacant" aria-pressed="false"></button>
+        <button type="button" data-lt="All" aria-pressed="false"></button>
+        <label>Sort <select id="lSort"><option value="arrears">Arrears</option><option value="days">Days overdue</option><option value="fee">Monthly fee</option><option value="floor">Floor</option></select></label>
+      </div>
+      <div class="lt-wrap"><table class="lt"><thead><tr><th>Unit</th><th>Resident</th><th class="hide-s">Type</th><th class="num">Fee</th><th>Status</th><th class="num">Days</th><th class="num">Arrears</th><th class="hide-s">Last reminder</th></tr></thead><tbody id="lBody"></tbody><tfoot id="lFoot"></tfoot></table></div>
+    </aside>
+    <p class="cap"><i>Exhibit 3.</i> South elevation, drawn flat: 28 rows of 6 homes. A lit pane is a billed home; red is overdue. <span class="src">Source: collections ledger, 5 Nov 2026</span></p>
+  </section>
+
+  <!-- 4 · FLOOR -->
+  <section class="view v-floor" data-view="floor" aria-label="Floor view">
+    <div class="fside" id="fSide"></div>
+    <figure class="plan" id="fPlan" style="margin:0"></figure>
+    <svg class="leaders" id="fLead" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="cards" id="fCards"></div>
+  </section>
+
+  <!-- 5 · UNIT -->
+  <section class="view v-unit" data-view="unit" aria-label="Unit dossier">
+    <figure class="dfig" id="uFig"><img id="uImg" alt=""><figcaption id="uCap"></figcaption></figure>
+    <div class="hist" id="uHist"></div>
+    <div class="rem" id="uRem"></div>
+    <div class="dside" id="uSide"></div>
+  </section>
+
+  <aside class="desk" id="desk" aria-label="Collections desk (simulated)">
+    <div class="dh"><b>Collections desk</b><span><span class="sc">simulated</span> &nbsp; <button type="button" class="x" id="deskClose">Close</button></span></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form class="ask" id="askForm" autocomplete="off"><input id="q" type="text" placeholder="Ask about a floor, a unit or arrears" aria-label="Ask the Collections desk"><button type="submit">Ask</button></form>
+  </aside>
+
+  <div class="bar" id="bar">
+    <span class="sc">Show</span>
+    <div class="chips" id="fChips" role="group" aria-label="Status filter"></div>
+    <label>Floors <select id="fMin" aria-label="From floor"></select> to <select id="fMax" aria-label="To floor"></select></label>
+    <label>Arrears <select id="fBand"><option value="any">Any</option><option value="none">None</option><option value="lt2">Under USD 2k</option><option value="2to5">USD 2k to 5k</option><option value="gt5">Over USD 5k</option></select></label>
+    <span class="count" id="fCount"></span>
+    <button type="button" class="reset" id="fReset">Reset</button>
+    <span class="foot">Meridian Residences · fictional data for a portfolio study</span>
+  </div>
+
+  <div class="toast" id="toast" role="status"><span id="toastTx"></span><button type="button" id="toastUndo">Undo</button></div>
+
+  <div class="ntag" data-for="tower" style="left:calc(470*var(--u));top:calc(110*var(--u))"><b>Plate, from the image.</b> fal Nano Banana Pro: the approved render cleaned, widened and relit (night and a pixel-aligned day). 28 floors rebuilt in Python by repeating five measured floors.</div>
+  <div class="ntag" data-for="tower" style="left:calc(470*var(--u));top:calc(560*var(--u))"><b>Canvas 2D, rung 2.</b> 168 window quads placed by a projective mapping of the facade plane (4 measured corners, the floor by bay grid in facade units). Light = status, recomputed on every change.</div>
+  <div class="ntag" data-for="tower" style="left:calc(1180*var(--u));top:calc(770*var(--u))"><b>HTML, rung 1.</b> Every figure computed from 168 seeded units. Rows are buttons: hover lights the floor, click drills.</div>
+  <div class="ntag" data-for="section" style="left:calc(470*var(--u));top:calc(110*var(--u))"><b>Plate, generated then measured.</b> Model photo from fal; a sixth apartment column and seven floors added in Python, then night relit by colour masks.</div>
+  <div class="ntag" data-for="section" style="left:calc(470*var(--u));top:calc(560*var(--u))"><b>Canvas 2D.</b> Apartment quads from 29 slab lines measured at six columns (the perspective is in the numbers). The drawer is the plate itself, clipped to one floor and translated.</div>
+  <div class="ntag" data-for="ledger" style="left:calc(160*var(--u));top:calc(110*var(--u))"><b>Plate, from the image.</b> Approved elevation, lights removed by a per-floor minimum, restacked to 28 floors. Day is the same plate inverted to a paper print.</div>
+  <div class="ntag" data-for="ledger" style="left:calc(830*var(--u));top:calc(790*var(--u))"><b>Canvas + HTML.</b> 17 pane columns grouped into 6 homes; hover a window to find its row, hover a row to find its window.</div>
+  <div class="ntag" data-for="floor" style="left:calc(320*var(--u));top:calc(110*var(--u))"><b>Plate, generated.</b> Presentation plan from fal, no text. Six SVG polygons traced on it carry the status wash.</div>
+  <div class="ntag" data-for="unit" style="left:calc(48*var(--u));top:calc(112*var(--u))"><b>Plate, generated.</b> One 2 by 2 interior render cropped into four unit types. The locator below repaints the window from the plate and the data.</div>
+
+  <dialog class="tbl" id="tbl" aria-label="Unit register">
+    <div class="th"><b>Unit register</b><span>168 homes · Tower A · November 2026 fees · click a heading to sort</span><form method="dialog"><button>Close</button></form></div>
+    <div class="wrap"><table id="tblBody"></table></div>
+    <p class="fn">Fees in USD a month. Arrears = billed months past their due date and still unpaid. Vacant homes are developer stock and are not billed. Fictional data.</p>
+  </dialog>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const QS = new URLSearchParams(location.search);
+const EST = QS.has('estatico');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = EST || reduced;
+const mqNarrow = matchMedia('(max-width: 820px)');
+if (EST) document.documentElement.dataset.estatico = '';
+
+/* ------------------------------------------------------------------ data
+   Meridian Residences · Tower A. FICTIONAL data for a portfolio study, generated from a fixed seed.
+   28 floors x 6 homes (A to F). Today = 5 Nov 2026. Every KPI on the page is computed from UNITS. */
+const TODAY = new Date(Date.UTC(2026, 10, 5));
+const DAY = 86400000;
+const FLOORS = 28, POS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const MONTHS = [];
+for (let i = 0; i < 12; i++) MONTHS.push(new Date(Date.UTC(2025, 11 + i, 1)));
+const SEED = 1630;
+const UNITS = (() => {
+  let s = SEED;
+  const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const FIRST = ['Amara', 'Kenji', 'Sofia', 'Mateo', 'Priya', 'Lars', 'Ines', 'Tomasz', 'Yara', 'Diego', 'Hana', 'Oluwaseun', 'Freya', 'Rafael', 'Mei', 'Arjun', 'Leila', 'Nikolai', 'Chiara', 'Kwame', 'Ingrid', 'Hamid', 'Aiko', 'Lucas', 'Zainab', 'Pablo', 'Elif', 'Dmitri', 'Noor', 'Sven', 'Malia', 'Tariq', 'Camille', 'Joon', 'Ayesha', 'Florian', 'Thandiwe', 'Marco', 'Saoirse', 'Hiroshi', 'Valentina', 'Emeka', 'Astrid', 'Omar', 'Lucia', 'Ravi', 'Margot', 'Kofi', 'Annika', 'Beatriz', 'Felix', 'Imani', 'Teodor', 'Rania', 'Callum', 'Yusuf', 'Paloma', 'Anika', 'Mika', 'Esther', 'Bilal', 'Clara', 'Rohan', 'Selin', 'Hugo', 'Adaeze', 'Maren', 'Idris', 'Noemi', 'Wen', 'Jonas', 'Farah', 'Ilse', 'Darius', 'Keiko', 'Mirela', 'Santiago', 'Aditi', 'Elias', 'Nadia'];
+  const LAST = ['Adeyemi', 'Tanaka', 'Haddad', 'Novak', 'Fernandes', 'Castellano', 'Nakamura', 'Bergstrom', 'Rahman', 'Kowalski', 'Ibarra', 'Achterberg', 'Mensah', 'Petrov', 'Delacroix', 'Sorensen', 'Varga', 'Oyelaran', 'Takahashi', 'Quintero', 'Halvorsen', 'Abiodun', 'Marchetti', 'Szabo', 'Kaur', 'Ferreira', 'Lindgren', 'Okonkwo', 'Duarte', 'Esposito', 'Nair', 'Holloway', 'Laurent', 'Kimura', 'Bianchi', 'Asante', 'Vasquez', 'Engstrom', 'Rossi', 'Iyer', 'Brennan', 'Moretti', 'Aziz', 'Fontaine', 'Ward', 'Ogunleye', 'Sato', 'Dahl', 'Khoury', 'Lopes', 'Mbatha', 'Ahn', 'Volkov', 'Ruiz', 'Hartmann', 'Sefton', 'Banerjee', 'Costa', 'Yilmaz', 'Mwangi', 'Leclerc', 'Pereira', 'Nordin', 'Chowdhury', 'Alvarez', 'Keller', 'Osei', 'Ishikawa', 'Galli', 'Rasmussen', 'Kapoor', 'Morales', 'Weiss', 'Lindahl', 'Okoro', 'Serrano', 'Hakimi', 'Strand', 'Vidal', 'Mehta'];
+  const used = new Set();
+  const person = () => { for (;;) { const n = `${pick(FIRST)} ${pick(LAST)}`; if (!used.has(n)) { used.add(n); return n; } } };
+  const TYPE = { A: '3-bed', B: '2-bed', C: '1-bed', D: '1-bed', E: '2-bed', F: '3-bed' };
+  const AREA = { A: 132, B: 88, C: 61, D: 59, E: 86, F: 136 };
+  const CONTACT = ['Email', 'Email', 'Email', 'SMS', 'SMS', 'Phone', 'WhatsApp', 'Post'];
+  const list = [];
+  for (let f = 1; f <= FLOORS; f++) {
+    POS.forEach((p, i) => {
+      const pent = f >= 26;
+      const area = Math.round(AREA[p] * (pent ? 1.14 : 1));
+      const fee = Math.round(AREA[p] * 15.5 * (1 + 0.009 * (f - 1)) * (pent ? 1.35 : 1) / 5) * 5;
+      list.push({ id: String(f * 100 + i + 1), floor: f, pos: p, idx: i, type: TYPE[p], tier: pent ? 'Penthouse' : 'Residence', area, fee,
+        dueDay: 1, occ: 'Owner-occupied', owner: '', resident: '', contact: pick(CONTACT), status: 'Paid', daysOver: 0, arrears: 0, hist: [], reminders: [], lastPaid: null, risk: rnd() });
+    });
+  }
+  const vacant = shuffle(list.filter(u => u.floor >= 9)).slice(0, 6);
+  vacant.forEach(u => { u.occ = 'Vacant'; u.status = 'Vacant'; u.owner = 'Meridian Residences (developer stock)'; u.resident = ''; u.contact = 'Sales office'; });
+  const occ = list.filter(u => u.occ !== 'Vacant');
+  occ.forEach(u => { u.occ = rnd() < (u.type === '3-bed' ? 0.72 : u.type === '2-bed' ? 0.55 : 0.36) ? 'Owner-occupied' : 'Tenanted'; u.owner = person(); u.resident = u.occ === 'Tenanted' ? person() : u.owner; u.dueDay = rnd() < 0.24 ? 8 : 1; });
+  const PROFILES = [[1, 0], [1, 0], [8, 1], [1, 1], [1, 1], [8, 2], [1, 2], [8, 3], [1, 3]];
+  const over = shuffle(occ.filter(u => u.floor >= 3 && u.floor <= 25)).slice(0, 9).sort((a, b) => a.risk - b.risk);
+  over.forEach((u, k) => { const [dd, back] = PROFILES[k]; u.dueDay = dd; u.status = 'Overdue'; u.back = back; });
+  const pool = occ.filter(u => u.status === 'Paid' && u.type !== '3-bed' && u.floor <= 25);
+  const due = shuffle(pool.filter(u => u.occ === 'Tenanted')).slice(0, 11).concat(shuffle(pool.filter(u => u.occ !== 'Tenanted')).slice(0, 3));
+  due.forEach(u => { u.dueDay = 8; u.status = 'Due'; });
+  list.forEach(u => {
+    if (u.occ === 'Vacant') { u.hist = MONTHS.map(m => ({ m, s: 'none' })); return; }
+    const lateP = u.status === 'Overdue' ? 0.45 : 0.04 + u.risk * 0.16;
+    u.hist = MONTHS.map((m, k) => {
+      const dueAt = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), u.dueDay));
+      if (u.status === 'Overdue' && k >= 11 - u.back) return { m, s: dueAt > TODAY ? 'due' : 'unpaid', dueAt };
+      if (k === 11 && u.status === 'Due') return { m, s: 'due', dueAt };
+      const late = rnd() < lateP ? 1 + Math.floor(rnd() * (u.status === 'Overdue' ? 26 : 14)) : 0;
+      const paidAt = new Date(dueAt.getTime() + (late ? late : -Math.floor(rnd() * 3)) * DAY);
+      if (k === 11 && paidAt > TODAY) return { m, s: 'ontime', dueAt, paidAt: new Date(Math.min(TODAY.getTime() - DAY, dueAt.getTime())) };
+      return { m, s: late ? 'late' : 'ontime', late, dueAt, paidAt };
+    });
+    const paid = u.hist.filter(h => h.paidAt);
+    u.lastPaid = paid.length ? paid[paid.length - 1].paidAt : null;
+    const unpaid = u.hist.filter(h => h.s === 'unpaid');
+    u.arrears = unpaid.length * u.fee;
+    if (unpaid.length) u.daysOver = Math.round((TODAY - unpaid[0].dueAt) / DAY);
+    const ch = u.contact === 'Post' ? 'Letter' : u.contact === 'Phone' ? 'Call' : u.contact;
+    if (u.status === 'Due') u.reminders.push({ d: new Date(Date.UTC(2026, 10, 1)), t: 'Courtesy notice', ch });
+    if (unpaid.length) {
+      const d0 = unpaid[0].dueAt.getTime();
+      [[3, 'Friendly reminder', ch], [14, 'Second notice', ch], [30, 'Formal notice', 'Letter'], [60, 'Final notice', 'Letter'], [75, 'Payment plan call', 'Call']]
+        .forEach(([off, t, c]) => { const d = new Date(d0 + off * DAY); if (d <= TODAY) u.reminders.push({ d, t, ch: c }); });
+    }
+  });
+  return list;
+})();
+const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
+const byFloor = f => UNITS.filter(u => u.floor === f);
+
+/* ------------------------------------------------------------------ measured geometry (source px of the 5504 x 3072 plates; the 16:9 crop starts at x 21.33) */
+const SRC = { x0: 21.33, w: 5461.33, h: 3072 };
+// TOWER: front facade plane, 4 measured corners, then the floor by bay grid in facade units
+const T_CORNERS = [[2240, 270], [3255, 270], [3255, 2544], [2240, 2544]];
+const T_BAY = [[2300, 2386], [2520, 2735], [2790, 2852], [2900, 2962], [3005, 3072], [3100, 3215]];
+const T_GLASS = [[296, 362], [393, 458], [489, 552], [580, 643], [671, 735], [760, 826], [851, 902], [924, 979], [1000, 1055], [1075, 1132], [1150, 1209], [1225, 1285], [1301, 1363], [1378, 1433], [1452, 1509], [1528, 1587], [1603, 1663], [1679, 1740], [1755, 1817], [1831, 1894], [1908, 1970], [1983, 2047], [2059, 2125], [2136, 2202], [2213, 2285], [2296, 2367], [2382, 2451], [2464, 2535]]; // floor 28 first
+// SECTION: 29 slab lines measured at six columns (roof underside, 27 slabs, ground slab)
+const S_X = [2370, 2620, 2830, 2980, 3160, 3340];
+const S_Y = [
+  [226, 330, 424, 520, 606, 690, 776, 860, 944, 1029, 1114, 1196, 1279, 1361, 1444, 1526, 1608, 1690, 1774, 1858, 1942, 2026, 2110, 2194, 2280, 2364, 2448, 2534, 2630],
+  [238, 342, 434, 530, 614, 698, 781, 864, 948, 1032, 1114, 1196, 1279, 1362, 1444, 1526, 1608, 1690, 1773, 1856, 1939, 2022, 2106, 2190, 2272, 2356, 2439, 2523, 2618],
+  [248, 352, 444, 538, 620, 703, 786, 868, 950, 1034, 1116, 1198, 1280, 1362, 1444, 1526, 1608, 1690, 1773, 1856, 1938, 2020, 2102, 2184, 2266, 2349, 2432, 2514, 2608],
+  [255, 359, 449, 543, 625, 706, 789, 870, 952, 1034, 1116, 1198, 1280, 1362, 1444, 1526, 1610, 1692, 1772, 1854, 1936, 2017, 2099, 2180, 2262, 2344, 2426, 2508, 2602],
+  [264, 368, 456, 550, 630, 711, 792, 874, 954, 1035, 1116, 1198, 1280, 1363, 1445, 1528, 1610, 1692, 1772, 1854, 1934, 2015, 2096, 2177, 2258, 2338, 2420, 2500, 2594],
+  [275, 376, 463, 555, 635, 716, 796, 877, 957, 1037, 1117, 1199, 1282, 1364, 1446, 1528, 1610, 1692, 1772, 1852, 1932, 2013, 2093, 2172, 2253, 2333, 2413, 2494, 2584]];
+const S_APT = [[2286, 2456], [2507, 2700], [2747, 2886], [2901, 3040], [3051, 3238], [3245, 3400]];
+// LEDGER: flat elevation, 28 rows from y 452 at a 74.04 px pitch; 17 pane columns grouped into six homes
+const L_TOP = 452, L_P = 74.0357, L_WL = 2652;
+const L_CELLS = [[[567, 633], [663, 729], [759, 825], [855, 929]], [[958, 1025], [1055, 1122], [1151, 1218]], [[1342, 1409], [1438, 1545]], [[1555, 1640]], [[1766, 1833], [1863, 1930], [1960, 2026]], [[2056, 2167], [2197, 2267], [2297, 2363], [2393, 2460]]];
+// FLOOR PLAN: six apartments traced on the generated plan (source 5504 x 3072), shown through a 4860 x 2080 window
+const P_VIEW = [330, 560, 4860, 2080];
+const P_POLY = [
+  [[440, 640], [1730, 640], [1730, 1085], [1420, 1085], [1420, 2330], [440, 2330]],
+  [[1440, 1280], [2280, 1280], [2280, 2330], [1440, 2330]],
+  [[2300, 1280], [2740, 1280], [2740, 2330], [2300, 2330]],
+  [[2780, 1280], [3185, 1280], [3185, 2330], [2780, 2330]],
+  [[3210, 1280], [4085, 1280], [4085, 2330], [3210, 2330]],
+  [[4100, 640], [5090, 640], [5090, 2330], [4100, 2330]]];
+const ART = '../public/art/';
+const INTERIOR = u => ART + (u.tier === 'Penthouse' ? 'interior-penthouse' : u.type === '1-bed' ? 'interior-1bed' : u.type === '2-bed' ? 'interior-2bed' : 'interior-3bed') + '.webp';
+
+/* homography: facade units (u,v in 0..1) -> plate px, solved from the 4 measured corners */
+function solveH(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [X, Y] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+    A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+  }
+  for (let c = 0; c < 8; c++) { // gaussian elimination
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const h = b.map((v, i) => v / A[i][i]);
+  return ([u, v]) => { const w = h[6] * u + h[7] * v + 1; return [(h[0] * u + h[1] * v + h[2]) / w, (h[3] * u + h[4] * v + h[5]) / w]; };
+}
+const TH = solveH([[0, 0], [1, 0], [1, 1], [0, 1]], T_CORNERS);
+const FW = T_CORNERS[1][0] - T_CORNERS[0][0], FHt = T_CORNERS[2][1] - T_CORNERS[0][1];
+const toFacade = (x, y) => [(x - T_CORNERS[0][0]) / FW, (y - T_CORNERS[0][1]) / FHt]; // the measured grid, expressed in facade units
+const T_QUAD = {};
+UNITS.forEach(u => {
+  const [x0, x1] = T_BAY[u.idx], [y0, y1] = T_GLASS[FLOORS - u.floor];
+  T_QUAD[u.id] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => TH(toFacade(x, y)));
+});
+const lerpX = (arr, x) => { // piecewise linear over S_X
+  if (x <= S_X[0]) return arr[0] + (arr[1] - arr[0]) * (x - S_X[0]) / (S_X[1] - S_X[0]);
+  for (let i = 0; i < S_X.length - 1; i++) if (x <= S_X[i + 1]) return arr[i] + (arr[i + 1] - arr[i]) * (x - S_X[i]) / (S_X[i + 1] - S_X[i]);
+  const n = S_X.length - 1; return arr[n] + (arr[n] - arr[n - 1]) * (x - S_X[n]) / (S_X[n] - S_X[n - 1]);
+};
+const secY = (k, x) => lerpX(S_Y.map(col => col[k]), x);
+const S_QUAD = {};
+UNITS.forEach(u => {
+  const k = FLOORS - u.floor, [xl, xr] = S_APT[u.idx];
+  S_QUAD[u.id] = [[xl, secY(k, xl) + 9], [xr, secY(k, xr) + 9], [xr, secY(k + 1, xr) - 7], [xl, secY(k + 1, xl) - 7]];
+});
+const L_RECTS = {};
+UNITS.forEach(u => {
+  const top = L_TOP + (FLOORS - u.floor) * L_P;
+  L_RECTS[u.id] = L_CELLS[u.idx].map(([a, b]) => [a, top + 3, b, top + 57]);
+});
+const inQuad = (q, x, y) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; };
+const qBox = q => { const xs = q.map(p => p[0]), ys = q.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+
+/* ------------------------------------------------------------------ formatting */
+const n0 = n => Math.round(n).toLocaleString('en-AU');
+const usd = n => `USD ${n0(n)}`;
+const usdk = n => (Math.abs(n) >= 10000 ? `USD ${(n / 1000).toFixed(1)}k` : usd(n));
+const pc1 = x => `${(x * 100).toFixed(1)}%`;
+const dshort = d => (d ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : 'n/a');
+const dlong = d => (d ? d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'n/a');
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen'];
+const word = n => (n < WORDS.length ? WORDS[n] : String(n));
+const STATUS = { Paid: 'Paid', Due: 'Due this week', Overdue: 'Overdue', Vacant: 'Vacant' };
+const dot = s => `<i class="dot s-${s}" aria-hidden="true"></i>`;
+const stw = s => `<span class="st">${dot(s)}${STATUS[s]}</span>`;
+const andList = xs => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const resident = u => u.resident || 'Vacant';
+
+/* ------------------------------------------------------------------ KPIs, all from UNITS */
+function kpis() {
+  const billed = UNITS.filter(u => u.status !== 'Vacant');
+  const feeB = billed.reduce((a, u) => a + u.fee, 0);
+  const paid = billed.filter(u => u.status === 'Paid');
+  const feeP = paid.reduce((a, u) => a + u.fee, 0);
+  const over = UNITS.filter(u => u.status === 'Overdue').sort((a, b) => b.daysOver - a.daysOver);
+  const due = UNITS.filter(u => u.status === 'Due');
+  const vac = UNITS.filter(u => u.status === 'Vacant');
+  const arrears = UNITS.reduce((a, u) => a + u.arrears, 0);
+  const buckets = [[1, 30], [31, 60], [61, 999]].map(([a, b]) => { const us = over.filter(u => u.daysOver >= a && u.daysOver <= b && u.arrears > 0); return { a, b, n: us.length, v: us.reduce((s, u) => s + u.arrears, 0), us }; });
+  return { billed, feeB, paid, feeP, rate: feeP / feeB, over, due, dueV: due.reduce((a, u) => a + u.fee, 0), vac, arrears, buckets,
+    owner: billed.filter(u => u.occ === 'Owner-occupied').length, ten: billed.filter(u => u.occ === 'Tenanted').length };
+}
+function floorStats(f) {
+  const us = byFloor(f), b = us.filter(u => u.status !== 'Vacant');
+  const feeB = b.reduce((a, u) => a + u.fee, 0), feeP = b.filter(u => u.status === 'Paid').reduce((a, u) => a + u.fee, 0);
+  return { us, o: us.filter(u => u.status === 'Overdue').length, d: us.filter(u => u.status === 'Due').length, v: us.filter(u => u.status === 'Vacant').length,
+    rate: feeB ? feeP / feeB : null, arrears: us.reduce((a, u) => a + u.arrears, 0), feeB };
+}
+function takeaways(K) {
+  const out = [];
+  const b61 = K.buckets[2], share = K.arrears ? b61.v / K.arrears : 0;
+  if (b61.n) out.push(`${b61.n} home${b61.n > 1 ? 's' : ''} past 60 days hold${b61.n > 1 ? '' : 's'} ${usd(b61.v)}, ${pc1(share)} of arrears.`);
+  const fl = [];
+  for (let f = 1; f <= FLOORS; f++) { const s = floorStats(f); fl.push({ f, open: s.o + s.d, o: s.o }); }
+  fl.sort((a, b) => b.open - a.open || b.o - a.o || b.f - a.f);
+  const top = fl.filter(x => x.open === fl[0].open && x.open > 0);
+  const openAll = K.over.length + K.due.length;
+  if (top.length === 1) out.push(`Floor ${top[0].f} carries the most open items: ${top[0].open} of ${openAll}.`);
+  else if (top.length > 1) out.push(`Floors ${andList(top.map(x => x.f))} carry the most open items (${top[0].open} each of ${openAll}).`);
+  const dueTen = K.due.filter(u => u.occ === 'Tenanted').length;
+  if (K.due.length) out.push(`${K.due.length} homes, ${usd(K.dueV)}, fall due on the 8 Nov debit run; ${dueTen} are tenanted.`);
+  return out;
+}
+
+/* ------------------------------------------------------------------ filter (highlights, never re-scopes the figures) */
+const F = { st: new Set(['Paid', 'Due', 'Overdue', 'Vacant']), min: 1, max: 28, band: 'any' };
+const bandOk = u => F.band === 'any' || (F.band === 'none' ? u.arrears === 0 : F.band === 'lt2' ? u.arrears > 0 && u.arrears < 2000 : F.band === '2to5' ? u.arrears >= 2000 && u.arrears <= 5000 : u.arrears > 5000);
+const matches = u => F.st.has(u.status) && u.floor >= F.min && u.floor <= F.max && bandOk(u);
+const filtered = () => !(F.st.size === 4 && F.min === 1 && F.max === 28 && F.band === 'any');
+
+/* ------------------------------------------------------------------ state */
+const S = { drawerF: null, drawerDx: 0, route: { v: 'tower' }, plateView: 'tower', hoverU: null, hoverF: null, cite: new Set(), citeF: null, spot: null, spotT: 0, lt: 'Overdue', lsort: 'arrears', flash: {} };
+const stage = $('#stage'), tip = $('#tip');
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ------------------------------------------------------------------ canvases */
+function fitCanvas(cv) {
+  const dpr = Math.min(2, devicePixelRatio || 1); // layout size, not the transformed box: camera moves must not resize the canvas
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return { w, h, k: w / SRC.w };
+}
+const plateT = (ctx, k) => ctx.setTransform(k, 0, 0, k, -SRC.x0 * k, 0);
+const quadPath = (ctx, q) => { ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) ctx.lineTo(q[i][0], q[i][1]); ctx.closePath(); };
+let T = 0; // the one clock (seconds), frozen at 0 in ?estatico
+const pulse = (u, per = 3.6) => (calm ? 1 : 0.82 + 0.18 * Math.sin((T / per + (+u.id % 7) / 7) * Math.PI * 2));
+
+function windowStyle(ctx, q, u, dark, opts = {}) {
+  const m = matches(u);
+  quadPath(ctx, q);
+  ctx.save(); ctx.clip();
+  const [bx0, by0, bx1, by1] = qBox(q);
+  const fill = (op, c) => { ctx.globalCompositeOperation = op; ctx.fillStyle = c; ctx.fillRect(bx0 - 2, by0 - 2, bx1 - bx0 + 4, by1 - by0 + 4); };
+  const gfill = (op, c, a0, a1) => { const g = ctx.createLinearGradient(0, by0, 0, by1); g.addColorStop(0, `rgba(${c},${a0})`); g.addColorStop(1, `rgba(${c},${a1})`); ctx.globalCompositeOperation = op; ctx.fillStyle = g; ctx.fillRect(bx0 - 2, by0 - 2, bx1 - bx0 + 4, by1 - by0 + 4); };
+  if (dark) {
+    if (u.status === 'Vacant') fill('multiply', 'rgb(60,68,88)');
+    else if (u.status === 'Overdue') { const p = pulse(u); fill('multiply', 'rgb(255,146,124)'); gfill('screen', '255,78,50', 0.42 * p, 0.14 * p); }
+    else if (u.status === 'Due') { fill('multiply', 'rgb(255,214,150)'); gfill('screen', '255,174,78', 0.24, 0.06); }
+    else gfill('screen', '255,228,186', 0.08, 0.02);
+    if (!m) fill('multiply', 'rgb(70,76,92)');
+  } else {
+    if (u.status === 'Vacant') fill('multiply', 'rgb(112,118,132)');
+    else if (u.status === 'Overdue') fill('multiply', `rgb(228,${Math.round(96 + 18 * (1 - pulse(u)))},82)`);
+    else if (u.status === 'Due') fill('multiply', 'rgb(246,196,110)');
+    if (!m) fill('screen', 'rgba(255,255,255,.62)');
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+  if (u.status === 'Overdue' && m) { // the glow is the concept: soft light around the red window
+    ctx.save(); ctx.globalCompositeOperation = dark ? 'screen' : 'source-over';
+    ctx.shadowColor = dark ? `rgba(255,70,45,${0.6 * pulse(u)})` : 'rgba(178,63,44,.3)'; ctx.shadowBlur = (opts.blur || 12);
+    ctx.strokeStyle = dark ? 'rgba(255,130,100,.4)' : 'rgba(178,63,44,.75)'; ctx.lineWidth = dark ? 2 : 4;
+    quadPath(ctx, q); ctx.stroke(); ctx.restore();
+  }
+  const fl = S.flash[u.id];
+  if (fl != null) { const a = Math.max(0, 1 - (performance.now() - fl) / 1400); if (a > 0) { ctx.save(); ctx.globalCompositeOperation = dark ? 'screen' : 'source-over'; ctx.fillStyle = dark ? `rgba(255,236,200,${0.85 * a})` : `rgba(201,166,107,${0.6 * a})`; quadPath(ctx, q); ctx.fill(); ctx.restore(); } else delete S.flash[u.id]; }
+}
+function ring(ctx, q, strong, pad = 10) {
+  const [x0, y0, x1, y1] = qBox(q);
+  ctx.save(); ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = cssv('--accent') || '#c9a66b'; ctx.lineWidth = strong ? 6 : 4;
+  ctx.strokeRect(x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad); ctx.restore();
+}
+function floorBand(ctx, x0, x1, y0, y1, dark) {
+  ctx.save(); ctx.globalCompositeOperation = dark ? 'screen' : 'source-over';
+  ctx.fillStyle = dark ? 'rgba(255,232,196,.16)' : 'rgba(201,166,107,.16)'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = cssv('--accent'); ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x0 - 40, y0); ctx.lineTo(x0 - 14, y0); ctx.moveTo(x0 - 40, y1); ctx.lineTo(x0 - 14, y1); ctx.moveTo(x0 - 27, y0); ctx.lineTo(x0 - 27, y1);
+  ctx.moveTo(x1 + 14, y0); ctx.lineTo(x1 + 40, y0); ctx.moveTo(x1 + 14, y1); ctx.lineTo(x1 + 40, y1); ctx.moveTo(x1 + 27, y0); ctx.lineTo(x1 + 27, y1); ctx.stroke(); ctx.restore();
+}
+const tCv = $('#tCv'), sCv = $('#sCv'), lCv = $('#lCv');
+function paintTower() {
+  const { w, h, k } = fitCanvas(tCv), ctx = tCv.getContext('2d'), dark = isDark();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); plateT(ctx, k);
+  if (!base(ctx, dark ? 'tower-night' : 'tower-day')) return;
+  const fb = S.hoverF;
+  if (fb) { const [y0, y1] = T_GLASS[FLOORS - fb]; floorBand(ctx, 2250, 3245, y0 - 14, y1 + 14, dark); }
+  for (const u of UNITS) windowStyle(ctx, T_QUAD[u.id], u, dark);
+  for (const id of S.cite) { const u = UMAP[id]; if (u) ring(ctx, T_QUAD[id], false, 8 + 6 * (calm ? 0 : (Math.sin(T * 5) * 0.5 + 0.5))); }
+  if (S.spot && UMAP[S.spot]) ring(ctx, T_QUAD[S.spot], false, 9);
+  if (S.hoverU) ring(ctx, T_QUAD[S.hoverU], true, 10);
+}
+function paintSection() {
+  const { w, h, k } = fitCanvas(sCv), ctx = sCv.getContext('2d'), dark = isDark();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); plateT(ctx, k);
+  if (!base(ctx, dark ? 'section-night' : 'section-studio')) return;
+  for (const u of UNITS) {
+    const q = S_QUAD[u.id], m = matches(u);
+    ctx.save(); quadPath(ctx, q); ctx.clip();
+    const [x0, y0, x1, y1] = qBox(q);
+    const fill = (op, c) => { ctx.globalCompositeOperation = op; ctx.fillStyle = c; ctx.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); };
+    if (dark) {
+      if (u.status === 'Overdue') { fill('multiply', 'rgb(255,150,128)'); fill('screen', `rgba(255,70,50,${0.2 * pulse(u)})`); }
+      else if (u.status === 'Due') fill('multiply', 'rgb(255,222,166)');
+      else if (u.status === 'Vacant') fill('multiply', 'rgb(52,58,74)');
+      if (!m) fill('multiply', 'rgb(74,78,92)');
+    } else {
+      if (u.status === 'Overdue') fill('multiply', `rgb(246,${Math.round(172 + 14 * (1 - pulse(u)))},152)`);
+      else if (u.status === 'Due') fill('multiply', 'rgb(252,230,188)');
+      else if (u.status === 'Vacant') fill('multiply', 'rgb(208,210,216)');
+      if (!m) fill('screen', 'rgba(255,255,255,.66)');
+    }
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  if (S.drawerF) { const kk = FLOORS - S.drawerF, xl = S_APT[0][0] - 10, xr = S_APT[5][1] + 12; ctx.fillStyle = dark ? 'rgba(4,6,10,.82)' : 'rgba(58,54,48,.42)'; ctx.beginPath(); ctx.moveTo(xl, secY(kk, xl) - 4); ctx.lineTo(xr, secY(kk, xr) - 4); ctx.lineTo(xr, secY(kk + 1, xr) + 5); ctx.lineTo(xl, secY(kk + 1, xl) + 5); ctx.closePath(); ctx.fill();
+    const yb = secY(kk + 1, 2843) + 5, g = ctx.createLinearGradient(0, yb, 0, yb + 90); g.addColorStop(0, dark ? 'rgba(0,0,0,.55)' : 'rgba(40,36,30,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(xl, yb, xr - xl, 90); }
+  const fb = S.hoverF;
+  if (fb) { const kk = FLOORS - fb; ctx.strokeStyle = cssv('--accent'); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(S_APT[0][0] - 10, secY(kk, S_APT[0][0] - 10)); ctx.lineTo(S_APT[5][1] + 10, secY(kk, S_APT[5][1] + 10)); ctx.lineTo(S_APT[5][1] + 10, secY(kk + 1, S_APT[5][1] + 10)); ctx.lineTo(S_APT[0][0] - 10, secY(kk + 1, S_APT[0][0] - 10)); ctx.closePath(); ctx.stroke(); }
+  for (const id of S.cite) if (UMAP[id]) ring(ctx, S_QUAD[id], false, 6 + 5 * (calm ? 0 : (Math.sin(T * 5) * 0.5 + 0.5)));
+  if (S.spot && UMAP[S.spot]) ring(ctx, S_QUAD[S.spot], false, 6);
+  if (S.hoverU) ring(ctx, S_QUAD[S.hoverU], true, 6);
+}
+function paintLedger() {
+  const { w, h, k } = fitCanvas(lCv), ctx = lCv.getContext('2d'), dark = isDark();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); plateT(ctx, k);
+  const col = dark ? { Paid: [242, 224, 190], Due: [240, 164, 72], Overdue: [214, 66, 50] } : { Paid: [196, 178, 140], Due: [214, 150, 52], Overdue: [178, 63, 44] };
+  const AL = dark ? { Paid: [0.64, 0.46], Due: [0.88, 0.68], Overdue: [0.95, 0.75] } : { Paid: [0.42, 0.32], Due: [0.78, 0.62], Overdue: [0.82, 0.68] };
+  const draw = (alphaMul) => {
+    for (const u of UNITS) {
+      if (u.status === 'Vacant') continue;
+      const m = matches(u), c = col[u.status], a = (m ? 1 : 0.16) * alphaMul;
+      for (const [x0, y0, x1, y1] of L_RECTS[u.id]) {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        const p = u.status === 'Overdue' ? pulse(u) : 1, [a0, a1] = AL[u.status];
+        g.addColorStop(0, `rgba(${c},${a0 * p * a})`); g.addColorStop(1, `rgba(${c},${a1 * p * a})`);
+        ctx.fillStyle = g; ctx.fillRect(x0 + 2, y0, x1 - x0 - 4, y1 - y0);
+        ctx.fillStyle = `rgba(${dark ? '24,18,16' : '60,46,36'},${0.5 * a})`; const mx = (x0 + x1) / 2; ctx.fillRect(mx - 1.5, y0, 3, y1 - y0); ctx.fillRect(x0 + 2, y0 + (y1 - y0) * 0.36, x1 - x0 - 4, 2.5);
+      }
+    }
+  };
+  draw(1);
+  if (dark) { // the lit panes again, mirrored in the pool
+    ctx.save(); ctx.beginPath(); ctx.rect(400, L_WL + 4, 2300, 420); ctx.clip();
+    ctx.translate(0, 2 * L_WL + 8); ctx.scale(1, -1); draw(0.16); ctx.restore();
+  }
+  const outline = (id, strong) => { ctx.save(); ctx.strokeStyle = cssv('--accent'); ctx.lineWidth = strong ? 6 : 4; for (const [x0, y0, x1, y1] of L_RECTS[id]) ctx.strokeRect(x0 - 3, y0 - 4, x1 - x0 + 6, y1 - y0 + 8); ctx.restore(); };
+  for (const id of S.cite) if (UMAP[id]) outline(id, false);
+  if (S.spot && UMAP[S.spot]) outline(S.spot, false);
+  if (S.hoverU) outline(S.hoverU, true);
+}
+/* the plates, also drawn into each canvas: blend modes need the photograph as their backdrop */
+const PLATES = {};
+['tower-night', 'tower-day', 'section-night', 'section-studio'].forEach(n => { const im = new Image(); im.onload = () => { PLATES[n] = im; paintAll(); }; im.src = `${ART}${n}.webp`; });
+function base(ctx, name) { const im = PLATES[name]; if (!im) return false; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(im, SRC.x0, 0, SRC.w, SRC.h); return true; }
+function paintLocator() {
+  const cv = $('#locCv'); if (!cv) return;
+  const u = UMAP[S.route.id]; if (!u) return;
+  const { w, h } = fitCanvas(cv), ctx = cv.getContext('2d'), dark = isDark(), im = PLATES[dark ? 'tower-night' : 'tower-day'];
+  const [gy0, gy1] = T_GLASS[FLOORS - u.floor], cy = (gy0 + gy1) / 2;
+  const vw = 1240, vh = vw * h / w, vx = 2120, vy = Math.max(0, Math.min(3072 - vh, cy - vh / 2));
+  const k = w / vw;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+  if (im) ctx.drawImage(im, (vx - SRC.x0) * im.width / SRC.w, vy * im.height / SRC.h, vw * im.width / SRC.w, vh * im.height / SRC.h, 0, 0, w, h);
+  ctx.setTransform(k, 0, 0, k, -vx * k, -vy * k);
+  for (const v of UNITS) if (Math.abs(v.floor - u.floor) <= 5) windowStyle(ctx, T_QUAD[v.id], v, dark, { blur: 10 });
+  ring(ctx, T_QUAD[u.id], true, 12);
+}
+function paintAll() { const v = S.route.v; if (v === 'tower') paintTower(); else if (v === 'section') paintSection(); else if (v === 'ledger') paintLedger(); else if (v === 'unit') paintLocator(); }
+
+/* pointer -> plate px */
+const toPlate = (cv, e) => { const r = cv.getBoundingClientRect(); return [SRC.x0 + (e.clientX - r.left) / r.width * SRC.w, (e.clientY - r.top) / r.height * SRC.h]; };
+function pickTower(x, y) {
+  let best = null, bd = 1e9;
+  for (const u of UNITS) { const [x0, y0, x1, y1] = qBox(T_QUAD[u.id]); const dx = Math.max(x0 - x, 0, x - x1), dy = Math.max(y0 - y, 0, y - y1), d = dx * dx + dy * dy; if (d < bd) { bd = d; best = u; } }
+  return bd < 26 * 26 ? best : null;
+}
+const pickSection = (x, y) => UNITS.find(u => inQuad(S_QUAD[u.id], x, y)) || null;
+const pickLedger = (x, y) => UNITS.find(u => L_RECTS[u.id].some(([x0, y0, x1, y1]) => x >= x0 - 3 && x <= x1 + 3 && y >= y0 - 8 && y <= y1 + 10)) || null;
+
+/* ------------------------------------------------------------------ tooltip */
+function tipUnit(u, e) {
+  tip.innerHTML = `<span class="m">Unit ${u.id} · Floor ${u.floor} · ${u.tier === 'Penthouse' ? 'Penthouse ' : ''}${u.type}</span><b>${esc(resident(u))}</b>${stw(u.status)}${u.status === 'Overdue' ? ` · ${u.daysOver} days · ${usd(u.arrears)}` : ''}<br><span class="m">Fee ${usd(u.fee)} a month${u.status === 'Due' ? ` · due ${dshort(u.hist[11].dueAt)}` : ''}</span>`;
+  showTip(e);
+}
+function showTip(e) { tip.style.display = 'block'; moveTip(e); }
+function moveTip(e) { if (tip.style.display !== 'block') return; const x = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8); tip.style.left = `${x}px`; tip.style.top = `${y}px`; }
+function hideTip() { tip.style.display = 'none'; }
+document.addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) return; tip.innerHTML = t.getAttribute('data-tip'); showTip(e); });
+document.addEventListener('pointerout', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) hideTip(); });
+document.addEventListener('pointermove', moveTip);
+
+/* ------------------------------------------------------------------ hover links (art <-> lists) */
+function setHoverU(id) { if (S.hoverU === id) return; S.hoverU = id; syncHot(); paintAll(); }
+function setHoverF(f) { if (S.hoverF === f) return; S.hoverF = f; syncHot(); paintAll(); }
+function syncHot() {
+  $$('.row[data-f]').forEach(r => r.classList.toggle('hot', +r.dataset.f === S.hoverF || (S.hoverU && UMAP[S.hoverU] && UMAP[S.hoverU].floor === +r.dataset.f)));
+  $$('.row .dot[data-u]').forEach(d => d.classList.toggle('hl2', d.dataset.u === S.hoverU || S.cite.has(d.dataset.u)));
+  $$('#lBody tr').forEach(r => r.classList.toggle('hot', r.dataset.u === S.hoverU));
+  $$('.plan .poly').forEach(p => p.classList.toggle('hot', p.dataset.u === S.hoverU || S.cite.has(p.dataset.u)));
+  $$('.card').forEach(c => c.classList.toggle('hot', c.dataset.u === S.hoverU));
+}
+function bindScene(cv, pick, view) {
+  cv.parentElement.addEventListener('pointermove', e => {
+    const [x, y] = toPlate(cv, e), u = pick(x, y);
+    cv.style.cursor = u ? 'pointer' : 'default';
+    setHoverU(u ? u.id : null);
+    if (u) { tipUnit(u, e); if (view === 'ledger') { const r = $(`#lBody tr[data-u="${u.id}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); } } else hideTip();
+    vida.interagiu();
+  });
+  cv.parentElement.addEventListener('pointerleave', () => { setHoverU(null); hideTip(); });
+  cv.parentElement.addEventListener('click', e => {
+    const [x, y] = toPlate(cv, e), u = pick(x, y); if (!u) return;
+    hideTip(); vida.interagiu();
+    if (view === 'section') { mov.gaveta(u.floor, true).then(() => nav(`#/floor/${u.floor}`)); }
+    else nav(`#/unit/${u.id}`);
+  });
+}
+bindScene(tCv, pickTower, 'tower'); bindScene(sCv, pickSection, 'section'); bindScene(lCv, pickLedger, 'ledger');
+
+/* ------------------------------------------------------------------ panels */
+function renderTowerLeft() {
+  const K = kpis();
+  $('#tLeft').innerHTML = `<div class="ex"><span class="sc">Exhibit 1 · November collections</span><span class="sc">5 Nov 2026</span></div>
+    <h2 class="hl">${word(K.over.length)} home${K.over.length === 1 ? ' is' : 's are'} overdue; ${usd(K.arrears)} is in arrears.</h2>
+    <p class="lead">${pc1(K.rate)} of November fees collected by value; ${K.due.length} homes fall due this week.</p>
+    <dl class="kv">
+      <div><dt>Collected, by value<small>${usd(K.feeP)} of ${usd(K.feeB)} billed</small></dt><dd class="big">${pc1(K.rate)}</dd></div>
+      <div><dt>Arrears<small>${K.over.length} homes past due</small></dt><dd class="big">${usd(K.arrears)}</dd></div>
+      <div><dt>${stw('Overdue')}</dt><dd><span class="in">oldest ${K.over[0] ? K.over[0].daysOver : 0} days</span>${K.over.length}</dd></div>
+      <div><dt>${stw('Due')}</dt><dd><span class="in">${usd(K.dueV)}</span>${K.due.length}</dd></div>
+      <div><dt>${stw('Vacant')}</dt><dd><span class="in">not billed</span>${K.vac.length}</dd></div>
+      <div><dt>Occupied</dt><dd><span class="in">${K.owner} owner · ${K.ten} tenanted</span>${K.billed.length}</dd></div>
+    </dl>
+    <div class="take"><span class="sc">Key takeaways</span><ol>${takeaways(K).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`;
+}
+function regRows(el, mode) {
+  let h = '';
+  for (let f = FLOORS; f >= 1; f--) {
+    const s = floorStats(f);
+    const dots = s.us.map(u => `<i class="dot s-${u.status}${matches(u) ? '' : ' off'}" data-u="${u.id}" data-tip="${esc(`<span class='m'>Unit ${u.id} · ${u.type}</span><b>${esc(resident(u))}</b>${STATUS[u.status]}${u.status === 'Overdue' ? ` · ${u.daysOver} days` : ''}`)}"></i>`).join('');
+    const open = s.o || s.d ? `${s.o ? `<b>${s.o} overdue</b>` : ''}${s.o && s.d ? ' · ' : ''}${s.d ? `${s.d} due` : ''}` : (s.v ? `${s.v} vacant` : 'all paid');
+    const last = mode === 'tower' ? (s.rate == null ? 'n/a' : `${Math.round(s.rate * 100)}%`) : (s.arrears ? n0(s.arrears) : '·');
+    h += `<button type="button" class="row" data-f="${f}" aria-label="Floor ${f}: ${s.o} overdue, ${s.d} due this week, ${s.v} vacant. Open the floor."><span class="fl">${f}${f >= 26 ? '<span class="pent">PH</span>' : ''}</span><span class="dots">${dots}</span><span class="op">${open}</span><span class="pc">${last}</span></button>`;
+  }
+  el.innerHTML = h;
+}
+function bindReg(el, view) {
+  el.addEventListener('pointerover', e => { const d = e.target.closest('.dot[data-u]'); const r = e.target.closest('.row'); if (d) { setHoverU(d.dataset.u); } else setHoverU(null); if (r) setHoverF(+r.dataset.f); vida.interagiu(); });
+  el.addEventListener('pointerleave', () => { setHoverF(null); setHoverU(null); });
+  el.addEventListener('focusin', e => { const r = e.target.closest('.row'); if (r) setHoverF(+r.dataset.f); });
+  el.addEventListener('focusout', () => setHoverF(null));
+  el.addEventListener('click', e => {
+    const d = e.target.closest('.dot[data-u]'), r = e.target.closest('.row'); vida.interagiu();
+    if (d && view === 'tower') { nav(`#/unit/${d.dataset.u}`); return; }
+    if (!r) return;
+    const f = +r.dataset.f;
+    if (view === 'section') mov.gaveta(f, true).then(() => nav(`#/floor/${f}`)); else nav(`#/floor/${f}`);
+  });
+}
+bindReg($('#tReg'), 'tower'); bindReg($('#sReg'), 'section');
+const AGE = () => [cssv('--due'), cssv('--over'), isDark() ? '#9b2f22' : '#7a2418'];
+function renderSectionLeft() {
+  const K = kpis();
+  const cols = AGE();
+  const bands = [[1, 9], [10, 18], [19, 25], [26, 28]].map(([a, b]) => { const us = UNITS.filter(u => u.floor >= a && u.floor <= b); return { a, b, o: us.filter(u => u.status === 'Overdue').length, d: us.filter(u => u.status === 'Due').length, v: us.reduce((s, u) => s + u.arrears, 0) }; });
+  $('#sLeft').innerHTML = `<div class="ex"><span class="sc">Exhibit 2 · Where the arrears sit</span><span class="sc">5 Nov 2026</span></div>
+    <h2 class="hl">${usd(K.arrears)} across ${K.over.length} homes on ${new Set(K.over.map(u => u.floor)).size} floors.</h2>
+    <div class="age"><span class="sc">Ageing of arrears</span>
+      <div class="barh" role="img" aria-label="Arrears by age">${K.buckets.map((b, i) => `<i style="width:${K.arrears ? b.v / K.arrears * 100 : 0}%;background:${cols[i]}" data-tip="${esc(`${b.a === 61 ? '61+ days' : `${b.a} to ${b.b} days`} · ${b.n} homes · ${usd(b.v)}`)}"></i>`).join('')}</div>
+      <table><thead><tr><th>Days past due</th><th>Homes</th><th>USD</th><th>Share</th></tr></thead><tbody>
+      ${K.buckets.map((b, i) => `<tr><td><i class="sw" style="background:${cols[i]}"></i>${b.a === 61 ? '61 and over' : `${b.a} to ${b.b}`}</td><td>${b.n}</td><td>${n0(b.v)}</td><td>${K.arrears ? pc1(b.v / K.arrears) : '0.0%'}</td></tr>`).join('')}
+      <tr class="tot"><td>Total</td><td>${K.over.length}</td><td>${n0(K.arrears)}</td><td>100.0%</td></tr></tbody></table></div>
+    <div class="age"><span class="sc">Open items by floor band</span><table><thead><tr><th>Floors</th><th>Overdue</th><th>Due</th><th>Arrears</th></tr></thead><tbody>
+      ${bands.map(b => `<tr><td>${b.a} to ${b.b}${b.a === 26 ? ' (penthouses)' : ''}</td><td>${b.o}</td><td>${b.d}</td><td>${n0(b.v)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderLedger() {
+  const K = kpis();
+  $('#lHl').textContent = `${usd(K.arrears)} in arrears; ${pc1(K.rate)} collected.`;
+  const cols = AGE();
+  $('#lAge').innerHTML = `<span class="sc">Ageing · days past due</span><div class="barh">${K.buckets.map((b, i) => `<i style="width:${K.arrears ? b.v / K.arrears * 100 : 0}%;background:${cols[i]}" data-tip="${esc(`${b.a === 61 ? '61+ days' : `${b.a} to ${b.b} days`} · ${b.n} homes · ${usd(b.v)}`)}"></i>`).join('')}</div>
+    <table><tbody>${K.buckets.map((b, i) => `<tr><td><i class="sw" style="background:${cols[i]}"></i>${b.a === 61 ? '61+' : `${b.a} to ${b.b}`}</td><td>${b.n} homes</td><td>${n0(b.v)}</td></tr>`).join('')}</tbody></table>`;
+  const counts = { Overdue: K.over.length, Due: K.due.length, Vacant: K.vac.length, All: UNITS.length };
+  const names = { Overdue: 'Overdue', Due: 'Due this week', Vacant: 'Vacant', All: 'All homes' };
+  $$('.tabs button[data-lt]').forEach(b => { b.textContent = `${names[b.dataset.lt]} (${counts[b.dataset.lt]})`; b.setAttribute('aria-pressed', String(b.dataset.lt === S.lt)); });
+  let rows = UNITS.filter(u => (S.lt === 'All' || u.status === S.lt) && matches(u));
+  const sorters = { arrears: (a, b) => b.arrears - a.arrears || b.daysOver - a.daysOver || b.fee - a.fee, days: (a, b) => b.daysOver - a.daysOver || b.arrears - a.arrears, fee: (a, b) => b.fee - a.fee, floor: (a, b) => b.floor - a.floor || a.idx - b.idx };
+  rows.sort(sorters[S.lsort]);
+  $('#lBody').innerHTML = rows.map(u => { const r = u.reminders[u.reminders.length - 1]; return `<tr data-u="${u.id}" tabindex="0" aria-label="Unit ${u.id}, ${esc(resident(u))}, ${STATUS[u.status]}. Open the dossier."><td>${u.id}</td><td class="nm">${esc(resident(u))}</td><td class="hide-s">${u.tier === 'Penthouse' ? 'PH ' : ''}${u.type}</td><td class="num">${n0(u.fee)}</td><td>${stw(u.status)}</td><td class="num">${u.daysOver || '·'}</td><td class="num">${u.arrears ? n0(u.arrears) : '·'}</td><td class="hide-s">${r ? `${dshort(r.d)} · ${r.ch}` : '·'}</td></tr>`; }).join('') || `<tr><td colspan="8" style="color:var(--muted)">No homes match the filter.</td></tr>`;
+  const tf = rows.reduce((a, u) => [a[0] + u.fee, a[1] + u.arrears], [0, 0]);
+  $('#lFoot').innerHTML = rows.length ? `<tr><td colspan="3">Total · ${rows.length} homes</td><td class="num">${n0(tf[0])}</td><td></td><td></td><td class="num">${tf[1] ? n0(tf[1]) : '·'}</td><td class="hide-s"></td></tr>` : '';
+  syncHot();
+}
+$$('.tabs button[data-lt]').forEach(b => b.addEventListener('click', () => { S.lt = b.dataset.lt; renderLedger(); paintLedger(); }));
+$('#lSort').addEventListener('change', e => { S.lsort = e.target.value; renderLedger(); });
+$('#lBody').addEventListener('pointerover', e => { const r = e.target.closest('tr[data-u]'); setHoverU(r ? r.dataset.u : null); vida.interagiu(); });
+$('#lBody').addEventListener('pointerleave', () => setHoverU(null));
+$('#lBody').addEventListener('focusin', e => { const r = e.target.closest('tr[data-u]'); if (r) setHoverU(r.dataset.u); });
+$('#lBody').addEventListener('click', e => { const r = e.target.closest('tr[data-u]'); if (r) nav(`#/unit/${r.dataset.u}`); });
+$('#lBody').addEventListener('keydown', e => { const r = e.target.closest('tr[data-u]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nav(`#/unit/${r.dataset.u}`); } });
+
+/* ------------------------------------------------------------------ floor view */
+function renderFloor(f) {
+  const s = floorStats(f), K = kpis();
+  $('#fSide').innerHTML = `<div class="sc">Floor · Exhibit 4</div><div class="num">${f}</div>
+    <div style="font-size:calc(13.5*var(--u));color:var(--ink-2);margin-top:calc(8*var(--u))">${f >= 26 ? 'Penthouse floor' : 'Residence floor'} · six homes, A to F</div>
+    <dl class="kv">
+      <div><dt>Collected, by value<small>${usd(s.feeB)} billed</small></dt><dd class="big">${s.rate == null ? 'n/a' : pc1(s.rate)}</dd></div>
+      <div><dt>Arrears</dt><dd>${usd(s.arrears)}</dd></div>
+      <div><dt>${stw('Overdue')}</dt><dd>${s.o}</dd></div>
+      <div><dt>${stw('Due')}</dt><dd>${s.d}</dd></div>
+      <div><dt>${stw('Vacant')}</dt><dd>${s.v}</dd></div>
+    </dl>
+    <div class="fnav"><button type="button" id="fUp" ${f >= FLOORS ? 'disabled' : ''} aria-label="Floor ${f + 1}">Up · ${Math.min(FLOORS, f + 1)}</button><button type="button" id="fDown" ${f <= 1 ? 'disabled' : ''} aria-label="Floor ${f - 1}">Down · ${Math.max(1, f - 1)}</button></div>
+    <div class="mini" role="group" aria-label="Go to floor">${Array.from({ length: FLOORS }, (_, i) => { const g = i + 1, gs = floorStats(g); return `<button type="button" data-g="${g}" class="${gs.o ? 'has-o' : ''}" aria-current="${g === f}" aria-label="Floor ${g}" data-tip="Floor ${g} · ${gs.o} overdue · ${gs.d} due"></button>`; }).join('')}</div>
+    <p style="margin:calc(6*var(--u)) 0 0;font-size:calc(11*var(--u));color:var(--muted)">Floors 1 to 28, left to right; red = a floor with an overdue home. Tower collected ${pc1(K.rate)}.</p>`;
+  $('#fUp').onclick = () => nav(`#/floor/${f + 1}`);
+  $('#fDown').onclick = () => nav(`#/floor/${f - 1}`);
+  $$('#fSide .mini button').forEach(b => b.onclick = () => nav(`#/floor/${b.dataset.g}`));
+  const [vx, vy, vw, vh] = P_VIEW;
+  const col = { Paid: '#c9b48a', Due: '#e2a246', Overdue: '#d4553f', Vacant: '#8b919c' };
+  $('#fPlan').innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" role="img" aria-label="Plan of floor ${f}, six homes washed by status">
+    <image href="${ART}floorplan.webp" x="0" y="0" width="5504" height="3072" preserveAspectRatio="none"/>
+    ${s.us.map((u, i) => { const pts = P_POLY[i]; const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length; return `<polygon class="poly${matches(u) ? '' : ' off'}" data-u="${u.id}" points="${pts.map(p => p.join(',')).join(' ')}" fill="${col[u.status]}" tabindex="0" aria-label="Unit ${u.id}, ${STATUS[u.status]}"/>
+      <text class="tag" x="${cx}" y="2230" text-anchor="middle">${u.id}</text><text class="tag2" x="${cx}" y="2290" text-anchor="middle">${u.status === 'Paid' ? 'paid' : STATUS[u.status].toLowerCase()}</text>`; }).join('')}
+  </svg>`;
+  $('#fCards').innerHTML = s.us.map(u => `<button type="button" class="card" data-u="${u.id}" aria-label="Unit ${u.id}, open the dossier"><span class="id"><span>${u.id} · ${u.pos}</span><span>${u.tier === 'Penthouse' ? 'PH ' : ''}${u.type}</span></span><span class="who">${esc(resident(u))}</span>${stw(u.status)}<span class="ln"><span>Fee</span><span>${usd(u.fee)}</span></span><span class="ln"><span>${u.status === 'Overdue' ? `${u.daysOver} days` : u.status === 'Due' ? `Due ${dshort(u.hist[11].dueAt)}` : u.occ}</span><span>${u.arrears ? usd(u.arrears) : u.area + ' m²'}</span></span></button>`).join('');
+  drawLeaders();
+  $$('#fPlan .poly, #fCards .card').forEach(el => {
+    el.addEventListener('pointerenter', e => { setHoverU(el.dataset.u); if (el.tagName === 'polygon') tipUnit(UMAP[el.dataset.u], e); });
+    el.addEventListener('pointerleave', () => { setHoverU(null); hideTip(); });
+    el.addEventListener('focus', () => setHoverU(el.dataset.u));
+    el.addEventListener('click', () => nav(`#/unit/${el.dataset.u}`));
+    el.addEventListener('keydown', e => { if (el.tagName === 'polygon' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nav(`#/unit/${el.dataset.u}`); } });
+  });
+}
+function drawLeaders() {
+  const [vx, vy, vw, vh] = P_VIEW, PX = 300, PY = 100, PW = 1268, PH = 543;
+  let h = '';
+  P_POLY.forEach((pts, i) => {
+    const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+    const x1 = PX + (cx - vx) * PW / vw, y1 = PY + (2330 - vy) * PH / vh;
+    const cw = (1268 - 50) / 6, x2 = 300 + i * (cw + 10) + cw / 2, y2 = 676;
+    h += `<path d="M${x1} ${y1} V${y1 + 22} L${x2} ${y2 - 18} V${y2}"/><circle cx="${x1}" cy="${y1}" r="2.6"/>`;
+  });
+  $('#fLead').innerHTML = h;
+}
+
+/* ------------------------------------------------------------------ unit dossier */
+function renderUnit(id) {
+  const u = UMAP[id]; if (!u) return;
+  const img = $('#uImg'); img.src = INTERIOR(u); img.alt = `Interior render of a ${u.tier === 'Penthouse' ? 'penthouse' : u.type} home in Tower A.`;
+  $('#uCap').innerHTML = `<span><i class="serif" style="font-size:calc(14*var(--u))">Exhibit 5.</i> ${u.tier === 'Penthouse' ? 'Penthouse' : u.type} home, representative interior (render)</span><span>${u.area} m² · position ${u.pos}</span>`;
+  const hc = h => (h.s === 'ontime' ? 'on time' : h.s === 'late' ? `late ${h.late} days` : h.s === 'unpaid' ? 'unpaid' : h.s === 'due' ? `due ${dshort(h.dueAt)}` : 'not billed');
+  $('#uHist').innerHTML = `<div class="ex"><span class="sc">Payment history · 12 months</span><span class="sc">${u.hist.filter(h => h.s === 'ontime').length} on time · ${u.hist.filter(h => h.s === 'late').length} late · ${u.hist.filter(h => h.s === 'unpaid').length} unpaid</span></div>
+    <div class="strip">${u.hist.map(h => `<div class="cell ${h.s}" data-tip="${esc(`${h.m.toLocaleDateString('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' })} · ${hc(h)}${h.paidAt ? ` · paid ${dshort(h.paidAt)}` : ''}`)}">${h.s === 'late' ? `+${h.late}` : h.s === 'unpaid' ? '×' : h.s === 'due' ? '·' : ''}</div>`).join('')}</div>
+    <div class="months">${u.hist.map(h => `<span>${h.m.toLocaleDateString('en-AU', { month: 'short', timeZone: 'UTC' })}</span>`).join('')}</div>
+    <div class="keyrow"><span><i class="cell ontime" style="height:auto"></i>On time</span><span><i class="cell late" style="height:auto"></i>Late, days</span><span><i class="cell unpaid" style="height:auto"></i>Unpaid</span><span><i class="cell due" style="height:auto"></i>Due, not yet late</span></div>`;
+  $('#uRem').innerHTML = `<span class="sc">Reminders sent · ${u.reminders.length}</span>${u.reminders.length ? `<ol>${u.reminders.map(r => `<li class="${r.now ? 'new' : ''}"><b>${esc(r.t)}</b>${dlong(r.d)} · ${esc(r.ch)}</li>`).join('')}</ol>` : `<p class="none">No reminders this year.</p>`}`;
+  const fl = byFloor(u.floor), i = fl.indexOf(u);
+  const canPay = u.status === 'Overdue' || u.status === 'Due', canRem = u.status !== 'Vacant';
+  const owe = u.status === 'Overdue' ? u.arrears + (u.hist[11].s === 'due' ? u.fee : 0) : u.status === 'Due' ? u.fee : 0;
+  $('#uSide').innerHTML = `<div class="ex"><span class="sc">Unit ${u.id} · Floor ${u.floor} · ${u.pos}</span><span class="sc">${u.tier}</span></div>
+    <h2 class="who">${esc(resident(u))}</h2>
+    <div class="sub">${u.occ === 'Tenanted' ? `Tenant · owner ${esc(u.owner)}` : u.occ === 'Vacant' ? esc(u.owner) : 'Owner-occupier'} · prefers ${esc(u.contact)}</div>
+    <div class="dgrid">
+      <div>
+        <div class="stat"><span class="sc">November status</span><div class="st">${stw(u.status)}</div>
+          <div class="big">${u.status === 'Overdue' ? usd(u.arrears) : u.status === 'Due' ? usd(u.fee) : u.status === 'Vacant' ? 'Not billed' : 'Settled'}</div>
+          <div style="font-size:calc(12.5*var(--u));color:var(--ink-2);margin-top:calc(6*var(--u))">${u.status === 'Overdue' ? `${u.daysOver} days overdue · oldest unpaid due ${dshort(u.hist.find(h => h.s === 'unpaid').dueAt)}` : u.status === 'Due' ? `Due ${dlong(u.hist[11].dueAt)} on the debit run` : u.status === 'Paid' ? `Last paid ${dlong(u.lastPaid)}` : 'Developer stock, no fee billed'}</div></div>
+        <dl class="kv">
+          <div><dt>Monthly fee</dt><dd>${usd(u.fee)}</dd></div>
+          <div><dt>Arrears</dt><dd>${u.arrears ? usd(u.arrears) : '·'}</dd></div>
+          <div><dt>Home</dt><dd>${u.tier === 'Penthouse' ? 'Penthouse, ' : ''}${u.type} · ${u.area} m²</dd></div>
+          <div><dt>Occupancy</dt><dd>${u.occ}</dd></div>
+          <div><dt>Debit day</dt><dd>${u.status === 'Vacant' ? '·' : `${u.dueDay}${u.dueDay === 1 ? 'st' : 'th'} of the month`}</dd></div>
+          <div><dt>Last paid</dt><dd>${dlong(u.lastPaid)}</dd></div>
+        </dl>
+        <div class="acts"><button type="button" id="aPay" ${canPay ? '' : 'disabled'}>Log payment${canPay ? ` · ${usd(owe)}` : ''}</button><button type="button" class="sec" id="aRem" ${canRem ? '' : 'disabled'}>Send reminder</button></div>
+      </div>
+      <div>
+        <figure class="loc" style="margin:0"><canvas id="locCv" aria-label="The window of unit ${u.id} on the tower, lit by its status"></canvas><figcaption>The window, as the tower shows it now</figcaption></figure>
+        <div class="unav"><button type="button" id="uPrev" ${i > 0 ? '' : 'disabled'}>‹ ${i > 0 ? fl[i - 1].id : ''}</button><button type="button" id="uFloor">Floor ${u.floor}</button><button type="button" id="uNext" ${i < 5 ? '' : 'disabled'}>${i < 5 ? fl[i + 1].id : ''} ›</button></div>
+      </div>
+    </div>`;
+  $('#aPay').onclick = () => act('pay', u);
+  $('#aRem').onclick = () => act('rem', u);
+  $('#uPrev').onclick = () => i > 0 && nav(`#/unit/${fl[i - 1].id}`);
+  $('#uNext').onclick = () => i < 5 && nav(`#/unit/${fl[i + 1].id}`);
+  $('#uFloor').onclick = () => nav(`#/floor/${u.floor}`);
+  requestAnimationFrame(paintLocator);
+}
+
+/* ------------------------------------------------------------------ simulated actions with undo */
+let undo = null, toastTimer = 0;
+function act(kind, u) {
+  const snap = structuredClone(u);
+  if (kind === 'pay') {
+    u.hist.forEach(h => { if (h.s === 'unpaid' || h.s === 'due') { const late = Math.max(0, Math.round((TODAY - h.dueAt) / DAY)); h.s = late ? 'late' : 'ontime'; h.late = late; h.paidAt = TODAY; } });
+    u.status = 'Paid'; u.arrears = 0; u.daysOver = 0; u.lastPaid = TODAY;
+    toast(`Payment logged for Unit ${u.id}. The window light is updated.`);
+  } else {
+    const ch = u.contact === 'Post' ? 'Letter' : u.contact === 'Phone' ? 'Call' : u.contact;
+    u.reminders.push({ d: TODAY, t: 'Reminder sent', ch, now: true });
+    toast(`Reminder sent to ${resident(u)} by ${ch}.`);
+  }
+  S.flash[u.id] = performance.now();
+  undo = () => { Object.assign(u, snap); S.flash[u.id] = performance.now(); refresh(); };
+  refresh();
+  mov.flash(u.id);
+}
+function toast(t) { $('#toastTx').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 7000); }
+$('#toastUndo').addEventListener('click', () => { if (undo) { undo(); undo = null; } $('#toast').classList.remove('on'); });
+
+/* ------------------------------------------------------------------ filter bar */
+function renderChips() {
+  const K = kpis(), c = { Paid: K.paid.length, Due: K.due.length, Overdue: K.over.length, Vacant: K.vac.length };
+  $('#fChips').innerHTML = ['Paid', 'Due', 'Overdue', 'Vacant'].map(s => `<button type="button" class="chip" data-s="${s}" aria-pressed="${F.st.has(s)}">${dot(s)}${STATUS[s]} <b>${c[s]}</b></button>`).join('');
+  const n = UNITS.filter(matches).length;
+  $('#fCount').textContent = filtered() ? `Highlighting ${n} of ${UNITS.length} homes` : `${UNITS.length} homes`;
+  $('#fReset').hidden = !filtered();
+}
+$('#fChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const s = b.dataset.s; if (F.st.has(s) && F.st.size > 1) F.st.delete(s); else F.st.add(s); refresh(); });
+const opts = sel => Array.from({ length: FLOORS }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
+function syncSelects() { $('#fMin').innerHTML = opts(F.min); $('#fMax').innerHTML = opts(F.max); $('#fBand').value = F.band; }
+$('#fMin').addEventListener('change', e => { F.min = Math.min(+e.target.value, F.max); syncSelects(); refresh(); });
+$('#fMax').addEventListener('change', e => { F.max = Math.max(+e.target.value, F.min); syncSelects(); refresh(); });
+$('#fBand').addEventListener('change', e => { F.band = e.target.value; refresh(); });
+$('#fReset').addEventListener('click', () => { F.st = new Set(['Paid', 'Due', 'Overdue', 'Vacant']); F.min = 1; F.max = 28; F.band = 'any'; syncSelects(); refresh(); });
+
+function refresh() {
+  renderChips(); renderTowerLeft(); regRows($('#tReg'), 'tower'); renderSectionLeft(); regRows($('#sReg'), 'section'); renderLedger();
+  if (S.route.v === 'floor') renderFloor(S.route.f);
+  if (S.route.v === 'unit') renderUnit(S.route.id);
+  syncHot(); paintAll();
+}
+
+/* ------------------------------------------------------------------ router + camera moves */
+const DEPTH = { tower: 0, section: 0, ledger: 0, floor: 1, unit: 2 };
+function parse(h) {
+  const m = (h || '').replace(/^#\/?/, '').split('/');
+  if (m[0] === 'floor' && +m[1] >= 1 && +m[1] <= 28) return { v: 'floor', f: +m[1] };
+  if (m[0] === 'unit' && UMAP[m[1]]) return { v: 'unit', id: m[1] };
+  if (m[0] === 'section' || m[0] === 'ledger') return { v: m[0] };
+  return { v: 'tower' };
+}
+const keyOf = r => (r.v === 'floor' ? `#/floor/${r.f}` : r.v === 'unit' ? `#/unit/${r.id}` : `#/${r.v}`);
+function nav(h) { if (location.hash === h) return; location.hash = h; }
+const viewEl = v => $(`.view[data-view="${v}"]`);
+/* where the camera aims: the window, the floor band, the polygon, in stage px */
+function focal(prev, next) {
+  const st = stage.getBoundingClientRect(), sx = st.width / 1600;
+  const P = (x, y) => [((x - SRC.x0) / SRC.w) * 1600, (y / SRC.h) * 900];
+  const deep = DEPTH[next.v] > DEPTH[prev.v] ? next : prev, shallow = deep === next ? prev : next;
+  let p = [800, 450];
+  const u = deep.v === 'unit' ? UMAP[deep.id] : null, f = deep.v === 'floor' ? deep.f : u ? u.floor : null;
+  if (shallow.v === 'tower' && u) { const b = qBox(T_QUAD[u.id]); p = P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2); }
+  else if (shallow.v === 'tower' && f) { const [y0, y1] = T_GLASS[FLOORS - f]; p = P(2750, (y0 + y1) / 2); }
+  else if (shallow.v === 'section' && u) { const b = qBox(S_QUAD[u.id]); p = P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2); }
+  else if (shallow.v === 'section' && f) { const k = FLOORS - f; p = P(2843, (secY(k, 2843) + secY(k + 1, 2843)) / 2); p[0] += S.drawerDx || 0; }
+  else if (shallow.v === 'ledger' && u) { const r = L_RECTS[u.id]; p = P((r[0][0] + r[r.length - 1][2]) / 2, (r[0][1] + r[0][3]) / 2); }
+  else if (shallow.v === 'floor' && u) { const pts = P_POLY[u.idx], [vx, vy, vw, vh] = P_VIEW; p = [300 + (pts.reduce((a, q) => a + q[0], 0) / pts.length - vx) * 1268 / vw, 100 + (1700 - vy) * 543 / vh]; }
+  return { x: p[0] * sx, y: p[1] * sx, pct: [p[0] / 16, p[1] / 9] };
+}
+let busy = null, booted = false;
+function go(next) {
+  const prev = S.route; S.route = next;
+  if (next.v === 'tower' || next.v === 'section' || next.v === 'ledger') S.plateView = next.v;
+  if (next.v === 'floor') renderFloor(next.f);
+  if (next.v === 'unit') renderUnit(next.id);
+  renderCrumbs();
+  $$('.switch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === S.plateView && DEPTH[next.v] === 0)));
+  $$('.ntag').forEach(t => t.classList.toggle('on', t.dataset.for === next.v));
+  S.hoverU = null; S.hoverF = null; hideTip(); syncHot();
+  const a = viewEl(prev.v), b = viewEl(next.v);
+  if (busy) { busy.forEach(an => an.finish()); busy = null; }
+  $$('.view').forEach(v => { v.classList.remove('leaving'); if (v !== b) v.classList.remove('on'); v.style.transform = ''; v.style.opacity = ''; });
+  b.classList.add('on');
+  requestAnimationFrame(paintAll);
+  const first = !booted; booted = true;
+  if (first || calm || mqNarrow.matches || !a || a === b) return;
+  a.classList.add('leaving');
+  const dIn = DEPTH[next.v] - DEPTH[prev.v];
+  const fo = focal(prev, next), org = `${fo.pct[0]}% ${fo.pct[1]}%`;
+  a.style.transformOrigin = org; b.style.transformOrigin = org;
+  const ease = 'cubic-bezier(.65,0,.35,1)', out = 'cubic-bezier(.2,.7,.2,1)';
+  let anims;
+  if (dIn > 0) { // camera moves in: the old view zooms toward the window, the new one settles from the same point
+    anims = [a.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0, offset: 1 }], { duration: 760, easing: ease, fill: 'both' }),
+      b.animate([{ transform: 'scale(1.07)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 640, delay: 320, easing: out, fill: 'both' })];
+  } else if (dIn < 0) { // camera pulls back
+    anims = [a.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.94)', opacity: 0 }], { duration: 420, easing: ease, fill: 'both' }),
+      b.animate([{ transform: 'scale(2.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 820, delay: 80, easing: out, fill: 'both' })];
+  } else { // same depth: a slow dolly and crossfade between plates
+    a.style.transformOrigin = b.style.transformOrigin = '50% 50%';
+    anims = [a.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.05)', opacity: 0 }], { duration: 560, easing: ease, fill: 'both' }),
+      b.animate([{ transform: 'scale(.965)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, delay: 140, easing: out, fill: 'both' })];
+  }
+  busy = anims;
+  Promise.all(anims.map(x => x.finished)).catch(() => {}).then(() => { if (busy !== anims) return; busy = null; a.classList.remove('leaving'); anims.forEach(x => x.cancel()); paintAll(); });
+}
+function renderCrumbs() {
+  const r = S.route, base = S.plateView;
+  const name = { tower: 'Tower', section: 'Section', ledger: 'Ledger' }[base];
+  let h = `<a href="#/${base}">Tower A</a>`;
+  if (r.v === 'tower' || r.v === 'section' || r.v === 'ledger') h += `<span class="sep">›</span><span aria-current="page">${name} view</span>`;
+  if (r.v === 'floor') h += `<span class="sep">›</span><span aria-current="page">Floor ${r.f}</span>`;
+  if (r.v === 'unit') { const u = UMAP[r.id]; h += `<span class="sep">›</span><a href="#/floor/${u.floor}">Floor ${u.floor}</a><span class="sep">›</span><span aria-current="page">Unit ${u.id}</span>`; }
+  $('#crumbs').innerHTML = h;
+}
+$$('.switch button').forEach(b => b.addEventListener('click', () => nav(`#/${b.dataset.go}`)));
+addEventListener('hashchange', () => go(parse(location.hash)));
+addEventListener('keydown', e => { if (e.key === 'Escape' && DEPTH[S.route.v] > 0 && !$('#tbl').open) history.back(); });
+
+/* ------------------------------------------------------------------ Collections desk (simulated, closed until asked) */
+const msgsEl = $('#msgs');
+const uref = u => `[[u:${u.id}|Unit ${u.id}]]`;
+const ANS = {
+  over30() {
+    const K = kpis(), xs = K.over.filter(u => u.daysOver > 30), v = xs.reduce((a, u) => a + u.arrears, 0);
+    if (!xs.length) return 'No home is more than 30 days overdue.';
+    return `${word(xs.length)} homes are more than 30 days overdue, holding ${usd(v)} (${pc1(v / K.arrears)} of arrears): ${andList(xs.map(u => `${uref(u)} ${esc(resident(u))}, ${u.daysOver} days, ${usd(u.arrears)}`))}.`;
+  },
+  arrears() {
+    const K = kpis(), big = [...K.over].sort((a, b) => b.arrears - a.arrears)[0];
+    return `Arrears total ${usd(K.arrears)} across ${K.over.length} homes. ${K.buckets.map(b => `${b.a === 61 ? '61 days and over' : `${b.a} to ${b.b} days`}: ${b.n} homes, ${usd(b.v)}`).join('; ')}.${big ? ` The largest balance is ${uref(big)}, ${usd(big.arrears)} at ${big.daysOver} days.` : ''}`;
+  },
+  due() {
+    const K = kpis();
+    if (!K.due.length) return 'Nothing else falls due this week.';
+    return `${word(K.due.length)} homes, ${usd(K.dueV)}, fall due on 8 November: ${andList(K.due.map(u => `${uref(u)} (${usd(u.fee)})`))}.`;
+  },
+  vacancy() {
+    const K = kpis();
+    return `${word(K.vac.length)} homes are vacant developer stock and are not billed, ${pc1(K.vac.length / UNITS.length)} of the tower: ${andList(K.vac.map(u => `${uref(u)} (${u.type})`))}.`;
+  },
+  collected() {
+    const K = kpis();
+    return `${pc1(K.rate)} of November fees are collected by value: ${usd(K.feeP)} of ${usd(K.feeB)} billed to ${K.billed.length} homes. Still open: ${K.over.length} overdue and ${K.due.length} due this week.`;
+  },
+  floor(f) {
+    const s = floorStats(f), open = s.us.filter(u => u.status === 'Overdue' || u.status === 'Due');
+    return `[[f:${f}|Floor ${f}]]: ${s.us.length - s.o - s.d - s.v} paid, ${s.o} overdue, ${s.d} due this week, ${s.v} vacant. ${s.rate == null ? '' : `Collected ${pc1(s.rate)} of ${usd(s.feeB)}.`}${open.length ? ` Open: ${andList(open.map(u => `${uref(u)} ${STATUS[u.status].toLowerCase()}${u.status === 'Overdue' ? ` ${u.daysOver} days, ${usd(u.arrears)}` : ''}`))}.` : ''}`;
+  },
+  unit(id) {
+    const u = UMAP[id];
+    const r = u.reminders[u.reminders.length - 1];
+    return `${uref(u)} · ${esc(resident(u))}${u.occ === 'Tenanted' ? ' (tenant)' : ''}, ${u.type}, ${usd(u.fee)} a month. Status: ${STATUS[u.status].toLowerCase()}${u.status === 'Overdue' ? `, ${u.daysOver} days, ${usd(u.arrears)} in arrears` : ''}. Last paid ${dlong(u.lastPaid)}.${r ? ` Last reminder ${dlong(r.d)} by ${r.ch}.` : ''}`;
+  },
+  fallback() { return 'This desk answers from the November ledger: overdue over 30 days, total arrears, what is due this week, vacancy, collection rate, a floor ("floor 18") or a unit ("unit 1804").'; },
+};
+function intent(q) {
+  q = q.toLowerCase();
+  let m = q.match(/unit\s*(\d{3,4})/) || q.match(/\b(\d{3,4})\b/); if (m && UMAP[m[1]]) return ['unit', m[1]];
+  m = q.match(/floor\s*(\d{1,2})/) || q.match(/level\s*(\d{1,2})/); if (m && +m[1] >= 1 && +m[1] <= 28) return ['floor', +m[1]];
+  if (/30|month|longest|oldest|worst/.test(q) && /overdue|late|arrear|days/.test(q)) return ['over30'];
+  if (/arrear|owe|outstanding|ageing|aging|total/.test(q)) return ['arrears'];
+  if (/due|week|upcoming|debit/.test(q)) return ['due'];
+  if (/vacan|empty|unsold|stock/.test(q)) return ['vacancy'];
+  if (/collect|rate|paid|percent|%/.test(q)) return ['collected'];
+  if (/overdue|late/.test(q)) return ['over30'];
+  return ['fallback'];
+}
+let typing = null, citeTimer = 0;
+function cite(kind, id) { clearTimeout(citeTimer); if (kind === 'u') S.cite.add(id); else S.citeF = +id; syncHot(); paintAll(); }
+function citeEnd() { clearTimeout(citeTimer); citeTimer = setTimeout(() => { S.cite.clear(); S.citeF = null; syncHot(); paintAll(); }, 4200); }
+function addMsg(cls, text) { const el = document.createElement('div'); el.className = `msg ${cls}`; el.textContent = text; msgsEl.append(el); msgsEl.scrollTop = msgsEl.scrollHeight; }
+function addBot(markup) {
+  if (typing) typing.finish();
+  const el = document.createElement('div'); el.className = 'msg bot'; msgsEl.append(el);
+  const re = /\[\[(u|f):(\w+)\|([^\]]+)\]\]/g, parts = []; let li = 0, m;
+  while ((m = re.exec(markup))) { if (m.index > li) parts.push({ t: markup.slice(li, m.index) }); parts.push({ k: m[1], id: m[2], label: m[3] }); li = re.lastIndex; }
+  if (li < markup.length) parts.push({ t: markup.slice(li) });
+  const items = parts.map(p => { if (p.t != null) { const n = document.createTextNode(''); el.append(n); return { n, full: p.t.replace(/&amp;/g, '&') }; } const b = document.createElement('button'); b.type = 'button'; b.className = 'ref'; b.dataset.k = p.k; b.dataset.id = p.id; b.textContent = p.label; b.hidden = true; el.append(b); return { b, k: p.k, id: p.id }; });
+  S.cite.clear();
+  let i = 0, c = 0, done = false, timer = 0;
+  const finish = () => { if (done) return; done = true; clearTimeout(timer); items.forEach(it => { if (it.n) it.n.data = it.full; else { it.b.hidden = false; if (it.k === 'u') S.cite.add(it.id); } }); typing = null; msgsEl.scrollTop = msgsEl.scrollHeight; syncHot(); paintAll(); citeEnd(); };
+  const step = () => {
+    if (done) return; let budget = 4;
+    while (budget > 0 && i < items.length) { const it = items[i]; if (it.n) { const take = Math.min(budget, it.full.length - c); it.n.data += it.full.slice(c, c + take); c += take; budget -= take; if (c >= it.full.length) { i++; c = 0; } } else { it.b.hidden = false; cite(it.k, it.id); i++; budget = 0; } }
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    if (i >= items.length) finish(); else timer = setTimeout(step, 14);
+  };
+  typing = { finish };
+  if (calm) finish(); else step();
+}
+function ask(q) { const [k, arg] = intent(q); addMsg('user', q); setTimeout(() => addBot(ANS[k](arg)), calm ? 0 : 320); }
+const SUGG = [['Who is overdue more than 30 days?'], ['What is the total in arrears?'], ['What is due this week?'], ['Which homes are vacant?']];
+$('#sugg').innerHTML = SUGG.map(([q]) => `<button type="button">${q}</button>`).join('');
+$('#sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+$('#askForm').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value.trim(); if (!q) return; $('#q').value = ''; ask(q); });
+msgsEl.addEventListener('pointerover', e => { const r = e.target.closest('.ref'); if (!r) return; if (r.dataset.k === 'u') setHoverU(r.dataset.id); else setHoverF(+r.dataset.id); });
+msgsEl.addEventListener('pointerout', e => { const r = e.target.closest('.ref'); if (!r) return; setHoverU(null); setHoverF(null); });
+msgsEl.addEventListener('click', e => { const r = e.target.closest('.ref'); if (!r) return; nav(r.dataset.k === 'u' ? `#/unit/${r.dataset.id}` : `#/floor/${r.dataset.id}`); });
+function setDesk(open) { $('#desk').classList.toggle('open', open); $('#btnAsk').setAttribute('aria-pressed', String(open)); if (open) { if (!msgsEl.children.length) addMsg('bot', 'Ask about arrears, what is due this week, vacancy, a floor or a unit. Answers are computed from the November ledger; the homes I cite are marked on the tower.'); setTimeout(() => $('#q').focus(), 30); } }
+$('#btnAsk').addEventListener('click', () => setDesk(!$('#desk').classList.contains('open')));
+$('#deskClose').addEventListener('click', () => { setDesk(false); $('#btnAsk').focus(); });
+
+/* ------------------------------------------------------------------ table dialog */
+let tSort = { k: 'id', d: 1 };
+const TCOLS = [['id', 'Unit', u => +u.id], ['floor', 'Floor', u => u.floor], ['type', 'Type', u => u.type], ['area', 'm²', u => u.area], ['fee', 'Fee', u => u.fee], ['occ', 'Occupancy', u => u.occ], ['resident', 'Resident', u => resident(u)], ['owner', 'Owner', u => u.owner], ['contact', 'Contact', u => u.contact], ['status', 'Status', u => u.status], ['days', 'Days', u => u.daysOver], ['arrears', 'Arrears', u => u.arrears], ['last', 'Last paid', u => (u.lastPaid ? u.lastPaid.getTime() : 0)]];
+function renderTable() {
+  const col = TCOLS.find(c => c[0] === tSort.k);
+  const rows = [...UNITS].sort((a, b) => { const x = col[2](a), y = col[2](b); return (x > y ? 1 : x < y ? -1 : 0) * tSort.d; });
+  const num = new Set(['floor', 'area', 'fee', 'days', 'arrears']);
+  $('#tblBody').innerHTML = `<thead><tr>${TCOLS.map(c => `<th scope="col" class="${num.has(c[0]) ? 'num' : ''}" aria-sort="${tSort.k === c[0] ? (tSort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-k="${c[0]}">${c[1]}${tSort.k === c[0] ? (tSort.d > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>${
+    rows.map(u => `<tr><td>${u.id}</td><td class="num">${u.floor}</td><td>${u.tier === 'Penthouse' ? 'PH ' : ''}${u.type}</td><td class="num">${u.area}</td><td class="num">${n0(u.fee)}</td><td>${u.occ}</td><td>${esc(resident(u))}</td><td>${esc(u.owner)}</td><td>${u.contact}</td><td>${stw(u.status)}</td><td class="num">${u.daysOver || '·'}</td><td class="num">${u.arrears ? n0(u.arrears) : '·'}</td><td>${dshort(u.lastPaid)}</td></tr>`).join('')}</tbody>`;
+}
+$('#tblBody').addEventListener('click', e => { const b = e.target.closest('th button'); if (!b) return; tSort = { k: b.dataset.k, d: tSort.k === b.dataset.k ? -tSort.d : 1 }; renderTable(); });
+$('#btnTable').addEventListener('click', () => { renderTable(); $('#tbl').showModal(); });
+
+/* ------------------------------------------------------------------ theme, notes */
+function setTheme(t) { if (t) document.documentElement.dataset.theme = t; refresh(); }
+$('#btnTheme').addEventListener('click', () => { const next = isDark() ? 'light' : 'dark'; setTheme(next); try { localStorage.setItem('residences-theme', next); } catch (e) { /* storage off */ } });
+try { const saved = localStorage.getItem('residences-theme'); if ((saved === 'light' || saved === 'dark') && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = saved; } catch (e) { /* storage off */ }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => refresh());
+$('#btnNotes').addEventListener('click', e => { const on = stage.classList.toggle('notes'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+
+/* ------------------------------------------------------------------ life: window.vida (the method's contract) */
+const mov = {
+  /* the one clock: overdue windows breathe, cited homes pulse */
+  respirar(t) { T = t; if (S.route.v === 'tower' || S.route.v === 'section' || S.route.v === 'ledger') paintAll(); },
+  /* spotlight one overdue home: the same call hover uses */
+  destacar(id) { S.spot = id; S.spotT = performance.now(); syncHot(); paintAll(); return new Promise(r => setTimeout(() => { if (S.spot === id) { S.spot = null; paintAll(); } r(); }, 2600)); },
+  /* the drawer: the floor slides out of the section model */
+  gaveta(f, full) {
+    if (S.route.v !== 'section' || calm || mqNarrow.matches) return Promise.resolve();
+    const d = $('#drawer');
+    d.getAnimations().forEach(x => x.cancel());
+    paintSection();
+    if (d.width !== sCv.width || d.height !== sCv.height) { d.width = sCv.width; d.height = sCv.height; }
+    const c = d.getContext('2d'); c.clearRect(0, 0, d.width, d.height); c.drawImage(sCv, 0, 0); // the slice is the floor as painted now, pixel for pixel
+    const k = FLOORS - f, xl = S_APT[0][0] - 10, xr = S_APT[5][1] + 12;
+    const pts = [[xl, secY(k, xl) - 4], [xr, secY(k, xr) - 4], [xr, secY(k + 1, xr) + 5], [xl, secY(k + 1, xl) + 5]];
+    const pc = ([x, y]) => `${(x - SRC.x0) / SRC.w * 100}% ${y / SRC.h * 100}%`;
+    d.style.clipPath = `polygon(${pts.map(pc).join(',')})`;
+    d.style.transformOrigin = pc([(xl + xr) / 2, (pts[0][1] + pts[3][1]) / 2]);
+    const top = Math.min(...S_Y.map(c => c[0])) - 20, bot = Math.max(...S_Y.map(c => c[28])) + 20, ml = S_APT[0][0] - 14, mr = S_APT[5][1] + 16;
+    $('#drawerClip').style.clipPath = `polygon(${[[ml, top], [mr, top], [mr, bot], [ml, bot]].map(pc).join(',')})`; // never outside the model
+    S.drawerF = f; paintSection(); // the cavity it leaves
+    S.drawerDx = 0;
+    const kf = full ? [{ transform: 'translateY(0) scale(1)', opacity: 1 }, { transform: 'translateY(-0.35%) scale(1.1)', opacity: 1 }]
+      : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.035)', opacity: 1, offset: 0.45 }, { transform: 'scale(1)', opacity: 1 }];
+    const an = d.animate(kf, { duration: full ? 420 : 1500, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+    return an.finished.then(() => {
+      if (!full) { an.cancel(); S.drawerF = null; paintSection(); }
+      else setTimeout(() => { an.cancel(); S.drawerF = null; S.drawerDx = 0; }, 1200);
+    }).catch(() => {});
+  },
+  /* after an action: the window light changes, with a soft flash */
+  flash(id) { S.flash[id] = performance.now(); paintAll(); },
+};
+let idleOn = !calm, resume = 0, idleTimer = 0, idleI = 0;
+function ocioso() { // every 4.5 s, the next overdue home is spotlit on the active plate
+  clearTimeout(idleTimer);
+  if (!idleOn) return;
+  idleTimer = setTimeout(() => {
+    const over = kpis().over;
+    if (over.length && (S.route.v === 'tower' || S.route.v === 'section' || S.route.v === 'ledger') && !S.hoverU && !S.cite.size) {
+      const u = over[idleI++ % over.length]; mov.destacar(u.id);
+      if (S.route.v === 'section') mov.gaveta(u.floor, false);
+    }
+    ocioso();
+  }, 4500);
+}
+function interagiu() { if (calm) return; idleOn = false; clearTimeout(idleTimer); clearTimeout(resume); resume = setTimeout(() => { idleOn = true; ocioso(); }, 6000); }
+let raf = 0, lastPaint = 0;
+function frame(now) { raf = requestAnimationFrame(frame); if (document.hidden || now - lastPaint < 48) return; lastPaint = now; mov.respirar(now / 1000); } // the breath is slow: about 20 paints a second
+window.vida = { ocioso, interagiu, mov, estatico: EST };
+
+/* ------------------------------------------------------------------ boot */
+syncSelects();
+refresh();
+go(parse(location.hash));
+new ResizeObserver(() => { paintAll(); if (S.route.v === 'floor') drawLeaders(); }).observe(stage);
+mqNarrow.addEventListener('change', () => paintAll());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => paintAll());
+if (!calm) { raf = requestAnimationFrame(frame); ocioso(); }
+})();
+</script>
+<script type="application/json" id="method">{"n":"11","kind":"property","name":"Residences","thesis":"A residential tower you can drill into: from the twilight render to a floor to one apartment, every window is a unit and its light is its payment status.","fonts":["Instrument Serif","Hanken Grotesk"],"palette":["#0c1018","#ece6da","#c9a66b","#e0614a","#e0a548","#f3f0e9"],"artPrompt":"High-fidelity 16:9 desktop web dashboard UI screen, full screen, no browser chrome, no device frame. \"MERIDIAN RESIDENCES · TOWER A\", a premium units-control dashboard for a residential developer, rendered like a luxury property launch campaign. HERO, filling most of the screen: a photorealistic 28-storey residential tower at blue hour, three-quarter view from a low vantage point, warm travertine and bronze-glass facade, deep balconies, a landscaped podium with a reflecting pool and young trees, soft city haze behind. Every apartment window is lit to show its unit status: warm white for paid, amber for due this week, a clear red glow for overdue, dark for vacant. One red window on floor 18 is selected: a thin leader line runs from it to a floating frosted-glass card reading \"Unit 1804 · Floor 18\", \"Owner: J. Okafor\", \"Monthly fee USD 2,450\", \"Status: Overdue 32 days\" with a small red status chip. LEFT: a slim column of KPI tiles \"Units 168\", \"Collected this month 91%\", \"Overdue 9\", \"Fees due USD 412k\". RIGHT EDGE: a vertical floor selector, floors 28 to 1 as fine bars each showing small coloured unit dots. BOTTOM: a legend \"Paid · Due this week · Overdue · Vacant\". Visual style: premium real estate developer campaign, cinematic architectural visualisation, physically accurate glass and stone, soft volumetric dusk light, calm and expensive, generous negative space, thin elegant UI with white text and hairline borders. Typography: a refined geometric sans like Neue Montreal for labels and an elegant serif for the tower name. Crisp, perfectly legible text, all text spelled exactly as given, award-winning.","motionPrompt":"Animate this exact UI screenshot of a residential tower collections dashboard. Locked static camera, no zoom or pan. All text, labels, numbers, panels and icons stay perfectly sharp and unchanged; never morph or rewrite text. The red window on floor 18 breathes with a slow, soft glow; the amber windows flicker very slightly like interior lamps; the warm white windows stay steady; the thin leader line from the red window to the floating card draws itself once; the floor 18 row in the right-hand floor selector brightens and dims in time with the window; the distant city lights twinkle faintly in the haze; the reflecting pool ripples gently; the sky deepens a little toward night. Calm pacing, no new elements, no scene change.","fromImage":["Tower plate: the approved twilight render cleaned of every UI element and widened to full bleed in two fal edits, then 28 floors rebuilt in Python by repeating five measured floors; a third edit relit it to late morning, pixel aligned (shift under 1 px)","Section plate: a cutaway model generated in the approved draft's language, a sixth apartment column and seven floors added in Python, and a night version relit by colour masks","Ledger plate: the approved night elevation with the UI removed in one edit; every window unlit by a per-floor minimum and restacked to 28 floors; the day version is the same plate inverted into a paper print","Floor plan and the four interiors: two generations (the interiors as one 2 by 2 sheet, cropped); composition, palette of travertine, bronze and dusk blue from the three approved drafts"],"code":["Canvas 2D (rung 2): 168 window quads placed by a homography of the measured facade plane; light = November status, glow only on the windows","Canvas 2D (rung 2): section apartment quads interpolated from 29 slab lines measured at six columns; ledger panes over 17 measured columns, mirrored in the pool","CSS/SVG (rung 1): floor plan polygons and leader lines, the drawer (the plate clipped to one floor and translated), WAAPI camera moves between views with hash routing","HTML (rung 1): every figure, register, ageing table and takeaway computed from 168 seeded units; actions update data, figures and window light with undo; Collections desk answers computed and cites homes on the facade"],"falCalls":9,"falCost":2.7}</script>
+<script>
+/* Custom dropdowns (7-nov-2026): every native <select> on the page gets a menu styled by the page's own tokens.
+   The native select stays in the DOM, hidden, as the source of value and change events, so page code keeps working. */
+(() => {
+  'use strict';
+  const P = HTMLSelectElement.prototype;
+  const dVal = Object.getOwnPropertyDescriptor(P, 'value'), dIdx = Object.getOwnPropertyDescriptor(P, 'selectedIndex');
+  const CHEV = '<svg class="dd-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const CK = '<svg class="dd-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const menu = document.createElement('div');
+  menu.className = 'dd-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1;
+  let cur = null, act = -1, uid = 0;
+
+  function sync(sel) {
+    const b = sel._dd; if (!b) return;
+    const i = dIdx.get.call(sel);
+    b.querySelector('.dd-v').innerHTML = [...sel.options].map((o, k) => `<span class="${k === i ? 'cur' : ''}">${esc(o.textContent)}</span>`).join('') || '<span class="cur">&nbsp;</span>';
+    b.disabled = sel.disabled;
+    const cls = 'dd-btn ' + [...sel.classList].filter(c => c !== 'dd-native').join(' ');
+    if (b.className !== cls.trim()) b.className = cls.trim();
+  }
+  function enhance(sel) {
+    if (sel._dd || sel.multiple || sel.size > 1) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dd-btn'; b.id = 'dd' + (++uid);
+    b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+    const lab = sel.getAttribute('aria-label') || (sel.closest('label') ? sel.closest('label').firstChild.textContent.trim() : '');
+    if (lab) b.setAttribute('aria-label', lab);
+    b.innerHTML = '<span class="dd-v"></span>' + CHEV;
+    sel._dd = b; sel.classList.add('dd-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    sel.after(b);
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return dVal.get.call(this); }, set(v) { dVal.set.call(this, v); sync(this); } });
+    Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return dIdx.get.call(this); }, set(v) { dIdx.set.call(this, v); sync(this); } });
+    new MutationObserver(() => { sync(sel); if (cur === sel) build(); }).observe(sel, { childList: true, subtree: true, attributes: true, characterData: true });
+    sel.addEventListener('change', () => sync(sel));
+    sel.addEventListener('focus', () => b.focus());
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cur === sel ? close(true) : open(sel); });
+    b.addEventListener('keydown', e => {
+      if (cur) return;
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(sel); }
+    });
+    sync(sel);
+  }
+  function build() {
+    const i = dIdx.get.call(cur);
+    menu.innerHTML = [...cur.options].map((o, k) =>
+      `<button type="button" class="dd-opt${k === act ? ' act' : ''}" role="option" data-i="${k}" aria-selected="${k === i}"${o.disabled ? ' disabled' : ''}><span class="dd-t">${esc(o.textContent)}</span>${CK}</button>`).join('');
+    menu.setAttribute('aria-labelledby', cur._dd.id);
+  }
+  function place() {
+    if (!cur) return;
+    const r = cur._dd.getBoundingClientRect();
+    menu.style.minWidth = Math.max(r.width, 150) + 'px';
+    const mh = menu.offsetHeight, mw = menu.offsetWidth, below = innerHeight - r.bottom - 10, above = r.top - 10;
+    const up = mh > below && above > below;
+    menu.classList.toggle('up', up);
+    const left = Math.max(8, Math.min(r.left, innerWidth - mw - 8));
+    menu.style.left = left + 'px';
+    menu.style.top = Math.max(8, up ? r.top - mh - 6 : r.bottom + 6) + 'px';
+  }
+  function open(sel) {
+    if (cur) close();
+    if (!menu.isConnected) document.body.appendChild(menu);
+    cur = sel; act = dIdx.get.call(sel);
+    build(); place();
+    sel._dd.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      menu.classList.add('on');
+      const a = menu.querySelector('.dd-opt.act') || menu.querySelector('.dd-opt');
+      if (a) a.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function close(focus) {
+    if (!cur) return;
+    const b = cur._dd; cur = null; act = -1;
+    menu.classList.remove('on');
+    b.setAttribute('aria-expanded', 'false');
+    if (focus && b.isConnected) b.focus({ preventScroll: true });
+  }
+  function choose(k) {
+    const sel = cur; if (!sel || sel.options[k].disabled) return;
+    close(true);
+    if (dIdx.get.call(sel) !== k) {
+      dIdx.set.call(sel, k); sync(sel);
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  function move(d) {
+    const n = cur.options.length; if (!n) return;
+    let k = act;
+    for (let s = 0; s < n; s++) { k = (k + d + n) % n; if (!cur.options[k].disabled) break; }
+    act = k;
+    menu.querySelectorAll('.dd-opt').forEach((o, j) => o.classList.toggle('act', j === k));
+    const a = menu.querySelector('.dd-opt.act'); if (a) a.scrollIntoView({ block: 'nearest' });
+  }
+  menu.addEventListener('pointerdown', e => e.stopPropagation());
+  menu.addEventListener('click', e => {
+    e.stopPropagation();
+    const o = e.target.closest('.dd-opt'); if (o) choose(+o.dataset.i);
+  });
+  menu.addEventListener('pointermove', e => {
+    const o = e.target.closest('.dd-opt'); if (!o || +o.dataset.i === act) return;
+    act = +o.dataset.i; menu.querySelectorAll('.dd-opt').forEach(x => x.classList.toggle('act', x === o));
+  });
+  addEventListener('pointerdown', e => { if (cur && !menu.contains(e.target) && !cur._dd.contains(e.target)) close(); }, true);
+  addEventListener('keydown', e => {
+    if (!cur) return;
+    const k = e.key;
+    if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); }
+    else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); move(k === 'ArrowDown' ? 1 : -1); }
+    else if (k === 'Home' || k === 'End') { e.preventDefault(); e.stopImmediatePropagation(); act = k === 'Home' ? -1 : 0; move(k === 'Home' ? 1 : -1); }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); if (act >= 0) choose(act); }
+    else if (k === 'Tab') close();
+    else if (k.length === 1) {
+      const q = k.toLowerCase(), opts = [...cur.options];
+      const j = opts.findIndex((o, x) => x > act && o.textContent.trim().toLowerCase().startsWith(q));
+      const f = j >= 0 ? j : opts.findIndex(o => o.textContent.trim().toLowerCase().startsWith(q));
+      if (f >= 0) { act = f - 1; move(1); }
+    }
+  }, true);
+  addEventListener('scroll', e => { if (cur && !menu.contains(e.target)) close(); }, true);
+  addEventListener('resize', () => close());
+  const scan = root => { if (root.matches && root.matches('select')) enhance(root); if (root.querySelectorAll) root.querySelectorAll('select').forEach(enhance); };
+  const boot = () => {
+    scan(document.body);
+    new MutationObserver(ms => {
+      for (const m of ms) m.addedNodes.forEach(n => n.nodeType === 1 && scan(n));
+      if (cur && !cur.isConnected) close();
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'dim_unit'[floor], "IsTotal" ),
+    "Headline", [Headline], "Lead", [Lead],
+    "CollectionRate", [Collection Rate], "FeesCollected", [Fees Collected],
+    "FeesBilled", [Fees Billed], "Arrears", [Arrears],
+    "OverdueHomes", [Overdue Homes], "OldestDays", [Oldest Days Overdue],
+    "DueHomes", [Due Homes], "FeesDue", [Fees Due This Week],
+    "VacantHomes", [Vacant Homes], "OccupiedHomes", [Occupied Homes],
+    "OwnerHomes", [Owner-occupied Homes], "TenantedHomes", [Tenanted Homes],
+    "PaidHomes", [Paid Homes]
+)
+ORDER BY [IsTotal] DESC, 'dim_unit'[floor] DESC
